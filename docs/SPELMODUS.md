@@ -21,7 +21,7 @@ Datum: 12 november 2026. Aanleiding: feedback na sprint 2 stap 5, "nog erg abstr
 |---|---|---|
 | Opening (hoofdstuk 00 als spel) | `/` | Munt naar Bob slepen → kopie blijft → naar Charlie → "geld uit het niets" → keuze: bank of iets beters → (bank: dubbel uitgeven geweigerd, maar iedereen moet de bank vertrouwen) → "Vanaf nu ben jij Satoshi" → titel. Rondt hoofdstuk 00 af. Terugkerende speler ziet direct de titel met "Level 1". |
 | Level 1 · Het zegel | `/level/1` | Whitepaper §1–2. Mallory wijzigt een bericht onderweg → zegel (handtekening) → wijziging betrapt ★ → Mallory maakt een eigen zegel → controle met de openbare sleutel ★ → Mallory zegelt één munt twee keer → "wie heeft hem echt?" ★ (alleen bij eerste keer goed). Rondt §1 en §2 af. |
-| Oude introductie | `/intro` | Tijdelijk bewaard ter vergelijking. |
+| Oude introductie | `/intro` | Verwijderd op 15 november; stuurt door naar `/`. |
 | Whitepaper-modus | `/chapter/01/play` | De twaalf secties met demo's blijven bestaan als verdieping. |
 
 **Bediening:** slepen (muis/touch) of tikken: voorwerp aantikken, dan het doel. Zo werkt het ook met toetsenbord en schermlezer.
@@ -90,7 +90,7 @@ Feedback: "nog erg abstract; meer als een game, Sims-achtig". Hoofdstuk 02 is nu
 - **Bovenbalk:** computers in het netwerk, blokhoogte (groeit historisch van 1 op 9 jan naar 170 op 12 jan), je (vergrendelde) 50 BTC.
 
 Verloop: krant lezen → genesis block minen (eindigt 3 jan 18:15, echte nonce en echte header-hashes) → programmeren (vijf dagen vliegen voorbij) → koffie → aankondiging (8 jan 19:27) → wachten/slapen → Hal Finney doet mee (11 jan) → vanaf 12 jan: Hal 10 BTC sturen → "Het netwerk leeft."
-Spelregels staan los van de weergave in `src/game/sim/chapter2Sim.ts` (met unit tests op de historische tijdstippen). De vorige, korte versie staat op `/chapter/02/verhaal`.
+Spelregels staan los van de weergave in `src/game/sim/chapter2Sim.ts` (met unit tests op de historische tijdstippen). De vorige, korte versie is op 15 november verwijderd; `/chapter/02/verhaal` stuurt door naar de tycoon.
 
 Vereenvoudigingen: wat Satoshi tussen de ijkpunten deed (lezen, koffie, slapen) is verzonnen spel; de ijkpunten zelf zijn historisch. Het tijdstip waarop Hal meedoet (11 jan 03:00 UTC) is een benadering.
 
@@ -113,3 +113,8 @@ Vraag: "begrijpt een nieuweling nu het technische concept?" Antwoord: niet genoe
 3. **Meer dan de helft = terugdraaien.** Zodra jij na Hal meer dan de helft van de rekenkracht hebt, krijg je een "Wat als"-keuze: draai de betaling aan Hal terug of niet. Terugdraaien lukt, maar de helft van de miners stopt en je bekendheid is weg. Niet doen: "Je kúnt het wel. Dat is het probleem." Duidelijk gelabeld als *Wat als*, geen historisch feit.
    De oude afhaakregel (miners stoppen omdat ze geen blokken vinden) is verwijderd: die leerde de verkeerde reden.
 4. **Snelle check.** Drie vragen aan het eind (minen, difficulty, 51%), met uitleg bij elk antwoord; score staat op het eindscherm.
+
+## Afronding sprint 2 (stap 6) — 15 november 2026
+- **Opgeruimd:** de oude introductie (`/intro`) en de korte verhaalversie van 02 zijn verwijderd; beide adressen sturen door. Ook weg: `BlockchainAnimation` (alleen gebruikt door de oude intro) en `Stars` (sterren zitten niet meer in de levels).
+- **Beweging:** de Genesis Tycoon heeft nu dezelfde knop "Beweging aan/uit" als de levels (FO §1.7).
+- **Doorlooptest:** één test speelt als nieuwe speler van de opening via level 1–3 naar het begin van hoofdstuk 02, alleen via knoppen in het spel, op desktop en op een telefoon (390 px).

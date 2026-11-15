@@ -158,3 +158,23 @@ Opgelost: horizontale scroll op mobiel door de blokkenstrook; doel was te snel h
 ## Aha-momenten in de tycoon (13 november 2026)
 ✅ Unit: 113 / 113 (nieuw: terugdraaien lukt en kost miners; "niet doen" zonder schade; eerste difficulty-aanpassing pauzeert met gemeten bloktijd).
 ✅ End-to-end: 68 / 68. De tycoontest controleert nu: echte genesis-hash na het gokken, de "Wat als"-keuze, de difficulty-les en de drie vragen. 6× herhaald onder parallelle belasting: stabiel.
+
+## Afronding sprint 2 (15 november 2026)
+Node.js 22.23 · Chrome (headless) · desktop 1440×900 en mobiel 390×844
+
+| Controle | Resultaat |
+|---|---|
+| Lint (oxlint) | ✅ 0 fouten, 0 waarschuwingen |
+| Typecheck (`tsc -b`) | ✅ geslaagd |
+| Unit tests | ✅ 113 / 113 (16 bestanden) |
+| End-to-end | ✅ 67 / 67 |
+| Console-errors | ✅ geen (elke e2e-test faalt bij een console-error) |
+| Productie-build | 774 kB JS (242 kB gzip), 64 kB CSS (14 kB gzip); Vite waarschuwt boven 500 kB |
+
+Wijzigingen in de tests:
+- **Nieuw:** `doorloop.spec.ts` speelt als nieuwe speler opening → level 1 → 2 → 3 → begin hoofdstuk 02, zonder tussendoor adressen te openen, op desktop én mobiel; controleert ook dat de titel daarna "Verder: hoofdstuk 02" aanbiedt.
+- **Nieuw:** oude adressen `/intro` en `/chapter/02/verhaal` sturen door.
+- **Aangepast:** minder-beweging-test draait nu op de opening en de tycoon (de knop is uitgeschakeld bij systeeminstelling).
+- **Vervallen:** de twee tests van de oude introductie (START YOUR JOURNEY, Enter), de scrollcheck op `/intro` en de test van de verhaalversie.
+
+Handmatig bekeken: tycoon met de nieuwe beweging-knop op 1440 en 390 px; de bovenbalk blijft op één regel (desktop) en loopt netjes door (mobiel).

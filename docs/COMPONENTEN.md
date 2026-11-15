@@ -41,7 +41,6 @@ Alle componenten uit Sprint 1 §9 zijn gebouwd (✓). Componenten die erbij zijn
 | Component | Bestand | Wat het doet |
 |---|---|---|
 | ✓ NodeNetwork | `NodeNetwork.tsx` | Canvas: zwevende nodes, oranje datapakketjes, hex-datastromen, parallax |
-| ✓ BlockchainAnimation | `BlockchainAnimation.tsx` | Canvas: abstracte keten waarvan het voorste blok "gevonden" wordt |
 | ✓ AnimatedCounter | `AnimatedCounter.tsx` | Telt soepel naar een waarde; direct bij minder beweging |
 | ✓ PageTransition | `PageTransition.tsx` | Overgang tussen routes |
 | GlobeNetwork | `GlobeNetwork.tsx` | Canvas: wereldbol van nodes; een nieuw blok verspreidt zich als golf |
@@ -117,16 +116,19 @@ Alle componenten uit Sprint 1 §9 zijn gebouwd (✓). Componenten die erbij zijn
 
 Design token erbij: `--color-fault` (#ff5f52), alleen voor ongeldig of gebroken (handtekening, hash, regel).
 
-## Spelmodus (prototype) — `src/game/`, `src/pages/OpeningPage.tsx`, `src/pages/levels/`
+## Spelmodus — `src/game/`, `src/pages/OpeningPage.tsx`, `src/pages/levels/`, `src/pages/chapters/`
 
 | Onderdeel | Wat het doet |
 |---|---|
-| `game/Stage.tsx` | Volledig speelveld met netwerk-achtergrond, smalle balk, bewegingsschakelaar |
+| `game/Stage.tsx` | Volledig speelveld met netwerk-achtergrond, smalle balk, bewegingsschakelaar (`MotionToggle`, ook in de tycoon) |
 | `game/dnd.tsx` | `DnDProvider`, `Draggable`, `DropZone`: slepen of tikken (oppakken → doel) |
 | `game/Actor.tsx` | Personages (Alice, Bob, Charlie, Mallory, Bank) met "hand" en stemming |
 | `game/Coin.tsx` · `Message.tsx` | Munt; betaalbericht met zegel (echte handtekening) |
 | `game/Narration.tsx` | Eén regel verhaal + één opdracht |
-| `game/ChoiceCards.tsx` · `Stars.tsx` · `ScrambleText.tsx` | Keuzes, sterren, Mallory's wijziging zichtbaar |
+| `game/ChoiceCards.tsx` · `ScrambleText.tsx` | Keuzes, Mallory's wijziging zichtbaar |
 | `pages/OpeningPage.tsx` | De opening op `/` |
-| `pages/levels/Level1Page.tsx` | Level 1 · Het zegel |
-| `gameStore.levelStars` / `recordLevel` | Beste sterrenscore per level, opgeslagen en gevalideerd |
+| `pages/levels/Level1Page.tsx` … `Level6Page.tsx` | Levels 1–3 (hoofdstuk 01) en extra levels 4–6 |
+| `game/tycoon/engine.ts` | Genesis Tycoon: spelregels los van de weergave (blokken, difficulty, gebeurtenissen, doel), met unit tests |
+| `pages/chapters/TycoonPage.tsx` | Hoofdstuk 02 · Genesis Tycoon op `/chapter/02/play` |
+| `pages/chapters/tycoonLessons.tsx` | Aha-momenten: minen = gokken, difficulty, "Wat als" 51%, snelle check |
+| `gameStore.levelStars` / `recordLevel` | Welke levels gespeeld zijn (de opslag heet nog "sterren"; sterren worden niet meer getoond) |

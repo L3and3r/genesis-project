@@ -9,7 +9,7 @@ Fase 2 uit de TO (§3.1). Status: **akkoord** (echte secp256k1, kort citaat per 
 | 3 Secties 1–4 | ✅ vier demo's met opdracht; 5 nieuwe e2e-tests; rode kleur `fault` alleen voor ongeldig/gebroken |
 | 4 Secties 5–8 | ✅ vier demo's met opdracht; 3 unit + 4 e2e-tests erbij |
 | 5 Secties 9–12 + lancering | ✅ vier demo's; Launch the network voltooit 01, opent 02 en blokdetails in de Control Room |
-| 6 Testen, demo, documentatie | ⏳ volgende |
+| 6 Testen, demo, documentatie | ✅ 15 nov: alles groen (113 unit, 67 e2e); doorlooptest opening → level 3 → hoofdstuk 02 op desktop en mobiel; oude routes doorgestuurd; README, docs en demo bijgewerkt |
 
 ## Doel
 
