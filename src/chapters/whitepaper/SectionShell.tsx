@@ -31,7 +31,7 @@ export function SectionShell({ section, completed, locked, onComplete, prev, nex
       {/* kop */}
       <header>
         <Eyebrow tone="btc">§{section.n} · Bitcoin whitepaper</Eyebrow>
-        <h1 id="section-title" className="mt-3 text-[clamp(2rem,5vw,3.4rem)] font-semibold leading-[0.95] tracking-[-0.04em]">
+        <h1 id="section-title" className="mt-3 text-[clamp(2rem,5vw,3.4rem)] font-semibold leading-[0.95] tracking-[-0.01em]">
           {section.title}
         </h1>
         <p className="mt-3 text-lg font-light text-fg-2">{section.summary}</p>

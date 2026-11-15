@@ -53,7 +53,7 @@ export function BeforeBitcoinPage() {
           className="max-w-3xl"
         >
           <Eyebrow tone="btc">Hoofdstuk 00 · Vóór 2008</Eyebrow>
-          <h1 className="mt-4 text-[clamp(2.4rem,7vw,5rem)] font-semibold uppercase leading-[0.9] tracking-[-0.045em]">
+          <h1 className="mt-4 text-[clamp(2.4rem,7vw,5rem)] font-semibold uppercase leading-[0.9] tracking-[-0.01em]">
             The problem
             <br />
             <span className="text-fg-2">with trust</span>

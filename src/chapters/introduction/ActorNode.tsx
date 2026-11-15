@@ -20,7 +20,7 @@ export function ActorNode({ name, role, value, icon, active, authority, classNam
   return (
     <div className={cn('flex flex-col items-center text-center', className)}>
       <motion.div
-        animate={{ borderColor: active ? '#F7931A' : authority ? '#3a3a3a' : '#292929' }}
+        animate={{ borderColor: active ? '#F7931A' : authority ? '#5c3f1c' : '#3d2a13' }}
         transition={{ duration: 0.3 }}
         className={cn(
           'relative flex items-center justify-center border bg-card text-fg-2',

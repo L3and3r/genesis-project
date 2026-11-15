@@ -21,7 +21,7 @@ function Topology({ kind }: { kind: 'central' | 'mesh' }) {
   return (
     <svg viewBox="0 0 160 160" className="h-36 w-36 sm:h-40 sm:w-40" aria-hidden>
       {kind === 'central' &&
-        pts.map(([x, y], i) => <line key={i} x1={80} y1={80} x2={x} y2={y} stroke="#3a3a3a" strokeWidth={1} />)}
+        pts.map(([x, y], i) => <line key={i} x1={80} y1={80} x2={x} y2={y} stroke="#5c3f1c" strokeWidth={1} />)}
       {edges.map(([a, b], i) => (
         <motion.line
           key={i}
@@ -39,8 +39,8 @@ function Topology({ kind }: { kind: 'central' | 'mesh' }) {
       ))}
       {kind === 'central' && (
         <g>
-          <rect x={68} y={68} width={24} height={24} fill="#181818" stroke="#a0a0a0" />
-          <rect x={72} y={72} width={16} height={16} fill="none" stroke="#3a3a3a" />
+          <rect x={68} y={68} width={24} height={24} fill="#171007" stroke="#d29a58" />
+          <rect x={72} y={72} width={16} height={16} fill="none" stroke="#5c3f1c" />
         </g>
       )}
       {pts.map(([x, y], i) => (
@@ -50,8 +50,8 @@ function Topology({ kind }: { kind: 'central' | 'mesh' }) {
           y={y - 4}
           width={8}
           height={8}
-          fill={kind === 'mesh' ? '#F7931A' : '#181818'}
-          stroke={kind === 'mesh' ? '#F7931A' : '#828282'}
+          fill={kind === 'mesh' ? '#F7931A' : '#171007'}
+          stroke={kind === 'mesh' ? '#F7931A' : '#a87b48'}
         />
       ))}
     </svg>
@@ -65,7 +65,7 @@ export function AlternativeScenario() {
       <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-center">
         <div>
           <Eyebrow tone="btc">De vraag van 2008</Eyebrow>
-          <p className="mt-4 text-2xl font-medium leading-snug tracking-[-0.02em] text-fg sm:text-3xl">
+          <p className="mt-4 text-2xl font-medium leading-snug tracking-[-0.01em] text-fg sm:text-3xl">
             What if money could move directly between people, without requiring a trusted third party?
           </p>
           <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-fg-2">

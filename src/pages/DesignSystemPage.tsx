@@ -14,13 +14,13 @@ import type { EventCategory } from '@/types/data'
 
 const COLORS = [
   { name: 'btc', hex: '#F7931A', role: 'Acties, actief, Bitcoin-data' },
-  { name: 'bg', hex: '#080808', role: 'Achtergrond' },
-  { name: 'bg-2', hex: '#111111', role: 'Panelen' },
-  { name: 'card', hex: '#181818', role: 'Kaarten / blocks' },
-  { name: 'line', hex: '#292929', role: 'Lijnen' },
-  { name: 'fg', hex: '#FFFFFF', role: 'Primaire tekst' },
-  { name: 'fg-2', hex: '#A0A0A0', role: 'Secundaire tekst' },
-  { name: 'fg-3', hex: '#828282', role: 'Labels, metadata' },
+  { name: 'bg', hex: '#0a0703', role: 'Achtergrond' },
+  { name: 'bg-2', hex: '#100b05', role: 'Panelen' },
+  { name: 'card', hex: '#171007', role: 'Kaarten / blocks' },
+  { name: 'line', hex: '#3d2a13', role: 'Lijnen' },
+  { name: 'fg', hex: '#ffd9a3', role: 'Primaire tekst (fosfor)' },
+  { name: 'fg-2', hex: '#d29a58', role: 'Secundaire tekst' },
+  { name: 'fg-3', hex: '#a87b48', role: 'Labels, metadata' },
 ]
 
 const CATEGORIES: EventCategory[] = ['historical', 'technology', 'economic']
@@ -37,7 +37,7 @@ export function DesignSystemPage() {
         <header className="mb-12 flex flex-col gap-4 border-b border-line pb-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <Eyebrow tone="btc">Genesis / Design System v0.1</Eyebrow>
-            <h1 className="mt-3 text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
+            <h1 className="mt-3 text-4xl font-semibold tracking-[-0.01em] sm:text-5xl">
               Mission control,
               <br />
               <span className="text-fg-2">niet een SaaS-dashboard.</span>
@@ -67,8 +67,8 @@ export function DesignSystemPage() {
         {/* Typografie */}
         <section className="mb-14 grid gap-8 lg:grid-cols-2">
           <div>
-            <Eyebrow>02 · Inter — verhaal</Eyebrow>
-            <p className="mt-4 text-5xl font-semibold uppercase leading-[0.95] tracking-[-0.04em]">
+            <Eyebrow>02 · JetBrains Mono — alles (terminal)</Eyebrow>
+            <p className="mt-4 text-5xl font-semibold uppercase leading-[0.95] tracking-[-0.01em]">
               Bitcoin
               <span className="block text-2xl font-light tracking-[0.32em] text-fg-2">The Genesis Project</span>
             </p>

@@ -56,6 +56,21 @@ function minedChain(datas: string[]): B[] {
   return out
 }
 
+/**
+ * Het minen is echt werk (SHA-256), dus de uitkomst wordt één keer uitgerekend en bewaard.
+ * Het level rekent dit vooruit terwijl de speler nog bezig is, zodat een klik nooit blokkeert.
+ */
+const minedCache: { chain?: B[]; next?: { nonce: number; hash: string } } = {}
+function cachedMinedChain(): B[] {
+  minedCache.chain ??= minedChain(PAYMENTS)
+  return minedCache.chain
+}
+function cachedNext(prev: string) {
+  if (prev !== cachedMinedChain()[PAYMENTS.length - 1].hash) return mineRange({ prevHash: prev, data: NEXT }, BITS, 0, 5_000_000)
+  minedCache.next ??= mineRange({ prevHash: prev, data: NEXT }, BITS, 0, 5_000_000)
+  return minedCache.next
+}
+
 type Phase = 'build' | 'linked' | 'tamper' | 'tampered' | 'recomputed' | 'mine' | 'mining' | 'mined' | 'race' | 'racing' | 'lost' | 'end'
 
 export function Level2Page() {
@@ -125,14 +140,19 @@ export function Level2Page() {
   }
 
   // ── 3 · minen
+  // alvast vooruitrekenen, buiten de klik om
+  useEffect(() => {
+    const id = window.setTimeout(() => cachedNext(cachedMinedChain()[PAYMENTS.length - 1].hash), 1200)
+    return () => clearTimeout(id)
+  }, [])
   const startMine = () => {
-    setChain(minedChain(PAYMENTS))
+    setChain(cachedMinedChain())
     setTries(0)
     setPhase('mine')
   }
   const mine = () => {
     const prev = chain[chain.length - 1].hash
-    const target = mineRange({ prevHash: prev, data: NEXT }, BITS, 0, 5_000_000)
+    const target = cachedNext(prev)
     setPhase('mining')
     // zichtbaar gokken: de echte pogingen, versneld afgespeeld
     const t0 = performance.now()
@@ -290,7 +310,7 @@ export function Level2Page() {
             className="mx-auto flex max-w-xl flex-1 flex-col items-center justify-center gap-6 py-8 text-center"
           >
             <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-btc">Level 2 gehaald</div>
-            <h1 className="text-[clamp(2.2rem,6vw,3.4rem)] font-semibold leading-none tracking-[-0.04em]">Je bouwde een blockchain.</h1>
+            <h1 className="text-[clamp(2.2rem,6vw,3.4rem)] font-semibold leading-none tracking-[-0.01em]">Je bouwde een blockchain.</h1>
             <p className="text-balance text-[18px] leading-snug text-fg-2">
               Blokken met codes, en elke code kost werk. Wie het verleden wil veranderen, moet <span className="text-fg">sneller zijn dan iedereen samen</span>.
             </p>

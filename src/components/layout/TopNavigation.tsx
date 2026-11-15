@@ -8,7 +8,7 @@ import { useSaveStatus } from '@/store/storage'
 import { useSimulationStore } from '@/store/simulationStore'
 import { cn } from '@/utils/cn'
 import { formatVirtual } from '@/utils/formatSim'
-import { GenesisMark } from './HudFrame'
+import { GenesisMark, TerminalPath } from './HudFrame'
 import { SettingsPopover } from './SettingsPopover'
 
 function VirtualClock() {
@@ -75,9 +75,8 @@ export function TopNavigation() {
       <div className="flex min-w-0 items-center gap-4">
         <Link to="/" className="flex items-center gap-2.5" aria-label="Terug naar start">
           <GenesisMark />
-          <span className="hidden font-mono text-[10.5px] uppercase tracking-[0.2em] text-fg sm:inline">
-            Genesis Project
-          </span>
+          <span className="sr-only">Genesis Project</span>
+          <TerminalPath />
         </Link>
         <span className="hidden h-5 w-px bg-line md:block" />
         {chapter && (

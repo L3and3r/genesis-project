@@ -2,7 +2,7 @@
 
 Interactieve, Nederlandstalige webapplicatie waarin je de ontwikkeling van Bitcoin vanaf 2008 zelf beleeft — in de rol van Satoshi Nakamoto.
 
-**Status:** Sprint 2 afgerond (15 november 2026) · versie 0.2.0
+**Status:** Sprint 2 afgerond, cypherpunk-stijl (15 november 2026) · versie 0.3.0
 
 Hoofdstuk 00 en 01 zijn een spel (opening + levels 1–3, extra levels 4–6), hoofdstuk 02 is de Genesis Tycoon (2009). De whitepaper-modus blijft als verdieping. Zie [`docs/SPELMODUS.md`](docs/SPELMODUS.md).
 
@@ -91,6 +91,7 @@ docs/             componenten, testresultaten, nog niet geïmplementeerd
 - **Echt is echt.** De eerste zes blokken in de Control Room zijn echte mainnet-blokken; de browser rekent hun 80-byte headers opnieuw door SHA-256 en toont ✓ als de hash klopt.
 - **Geen bedragen in floating point.** Block subsidy en uitgifte worden in hele satoshis berekend.
 - **Niets doet alsof het werkt.** Onderdelen die nog niet bestaan zijn zichtbaar maar gemarkeerd als "soon" of "coming soon".
+- **Amber terminal.** Eén fosforkleur op zwart, alles in JetBrains Mono, CRT-laag (scanlines, vignet, rolbalk, flikkering), terminalprompts en PGP-blokken. Kleuren staan als tokens in `src/index.css`; contrast is WCAG AA.
 - **Beweging is optioneel.** `prefers-reduced-motion` wordt gerespecteerd en de speler kan beweging zelf uitzetten.
 
 ## Opslag
@@ -117,4 +118,4 @@ Gebruikt een router zonder adresbalk-paden; navigeren gaat via de app zelf.
 
 ## Stack
 
-React 19 · TypeScript · Vite 8 · Tailwind CSS 4 · Framer Motion · Zustand · React Router 7 · Lucide · Vitest · Playwright · oxlint
+React 19 · TypeScript · Vite 8 · Tailwind CSS 4 · JetBrains Mono (lokaal) · Framer Motion · Zustand · React Router 7 · Lucide · Vitest · Playwright · oxlint

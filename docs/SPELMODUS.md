@@ -118,3 +118,12 @@ Vraag: "begrijpt een nieuweling nu het technische concept?" Antwoord: niet genoe
 - **Opgeruimd:** de oude introductie (`/intro`) en de korte verhaalversie van 02 zijn verwijderd; beide adressen sturen door. Ook weg: `BlockchainAnimation` (alleen gebruikt door de oude intro) en `Stars` (sterren zitten niet meer in de levels).
 - **Beweging:** de Genesis Tycoon heeft nu dezelfde knop "Beweging aan/uit" als de levels (FO §1.7).
 - **Doorlooptest:** één test speelt als nieuwe speler van de opening via level 1–3 naar het begin van hoofdstuk 02, alleen via knoppen in het spel, op desktop en op een telefoon (390 px).
+
+## Cypherpunk-stijl — 15 november 2026
+Vraag: "de uitstraling meer cypherpunk-achtig". Gekozen: **amber terminal**, door de hele app.
+- **Kleur:** één fosforfamilie op warm zwart. Helder fosfor (#ffd9a3) voor tekst, Bitcoin-oranje (#f7931a) voor acties en accenten, rood alleen voor fout/gebroken. Contrast gemeten: tekst 14:1, secundair 7,6:1, labels 5:1, oranje 8,2:1.
+- **Letter:** alles JetBrains Mono; Inter is eruit.
+- **Monitor:** scanlines, vignet, langzame rolbalk en lichte flikkering; die laatste twee staan uit bij "minder beweging".
+- **Terminal:** speelveld als venster met titelbalk en shellprompt; opdrachten met `> ` en knipperende cursor; zinnen worden getypt.
+- **Cypherpunks:** het titelscherm is een PGP-ondertekend bericht met de echte genesis-hash als handtekening, en het citaat "Cypherpunks write code." (Eric Hughes, *A Cypherpunk's Manifesto*, 1993).
+- **Prestatie:** 60 fps zonder lange taken op opening, Control Room en tycoon. Level 2 rekent het minen nu vooruit, zodat de klik op "Maak het moeilijker" nooit blokkeert.

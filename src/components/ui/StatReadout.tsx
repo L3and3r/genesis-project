@@ -24,7 +24,7 @@ export function StatReadout({ label, value, unit, origin, meta, emphasis, classN
         <OriginTag origin={origin} />
       </div>
       <div className="flex items-baseline gap-1.5">
-        <span className={cn('tnum font-mono text-2xl font-medium tracking-tight', emphasis ? 'text-btc' : 'text-fg')}>{value}</span>
+        <span className={cn('tnum font-mono text-2xl font-medium tracking-[-0.01em]', emphasis ? 'text-btc' : 'text-fg')}>{value}</span>
         {unit && <span className="font-mono text-xs text-fg-2">{unit}</span>}
       </div>
       {meta && <div className="font-mono text-[11px] text-fg-3">{meta}</div>}

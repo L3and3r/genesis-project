@@ -177,7 +177,7 @@ export function Level4Page() {
             className="mx-auto flex max-w-xl flex-1 flex-col items-center justify-center gap-6 py-8 text-center"
           >
             <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-btc">Extra level 4 gehaald</div>
-            <h1 className="text-[clamp(2.2rem,6vw,3.4rem)] font-semibold leading-none tracking-[-0.04em]">Eerlijk loont.</h1>
+            <h1 className="text-[clamp(2.2rem,6vw,3.4rem)] font-semibold leading-none tracking-[-0.01em]">Eerlijk loont.</h1>
             <p className="text-balance text-[18px] leading-snug text-fg-2">
               De beloning zorgt dat zelfs wie veel rekenkracht heeft, <span className="text-fg">liever meebouwt dan aanvalt</span>.
             </p>

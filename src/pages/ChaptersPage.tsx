@@ -14,7 +14,7 @@ export function ChaptersPage() {
           <header className="mb-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
               <Eyebrow tone="btc">10 hoofdstukken · 2008 — nu</Eyebrow>
-              <h1 className="mt-3 text-[clamp(2rem,5vw,3.5rem)] font-semibold uppercase leading-[0.92] tracking-[-0.04em]">
+              <h1 className="mt-3 text-[clamp(2rem,5vw,3.5rem)] font-semibold uppercase leading-[0.92] tracking-[-0.01em]">
                 Chapters
               </h1>
               <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-fg-2">

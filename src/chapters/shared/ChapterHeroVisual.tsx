@@ -39,11 +39,11 @@ function TrustHub() {
             y1={160}
             x2={p.x}
             y2={p.y}
-            stroke={i === from || i === to ? '#F7931A' : '#2c2c2c'}
+            stroke={i === from || i === to ? '#F7931A' : '#3d2a13'}
             strokeOpacity={i === from || i === to ? 0.7 : 1}
           />
         ))}
-        <circle cx={160} cy={160} r={R} fill="none" stroke="#1f1f1f" strokeDasharray="2 6" />
+        <circle cx={160} cy={160} r={R} fill="none" stroke="#1c1309" strokeDasharray="2 6" />
         {motionAllowed && (
           <motion.rect
             key={`${from}-${to}`}
@@ -91,7 +91,7 @@ function Whitepaper() {
   return (
     <div className="relative mx-auto w-full max-w-[440px]">
       <div className="absolute -right-3 -top-3 h-full w-full border border-line" aria-hidden />
-      <div className="relative border border-line-strong bg-[#121212] p-6 sm:p-8">
+      <div className="relative border border-line-strong bg-[#120c05] p-6 sm:p-8">
         <div className="text-center">
           <div className="text-[15px] font-semibold leading-snug text-fg sm:text-base">
             Bitcoin: A Peer-to-Peer

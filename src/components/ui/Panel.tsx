@@ -40,7 +40,7 @@ export function Panel({ code, title, aside, active, simulated, className, bodyCl
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
           <div className="flex min-w-0 items-center gap-3">
             {code && <Eyebrow tone={active ? 'btc' : 'muted'}>{code}</Eyebrow>}
-            {title && <h3 className="truncate text-[13px] font-medium tracking-tight text-fg">{title}</h3>}
+            {title && <h3 className="truncate text-[13px] font-medium tracking-[-0.01em] text-fg">{title}</h3>}
           </div>
           {aside}
         </div>

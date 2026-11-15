@@ -143,7 +143,7 @@ export function GlobeNetwork({ nodes, pulseKey, animate, className }: GlobeNetwo
       }
 
       // atmosfeerrand
-      ctx.strokeStyle = 'rgba(255,255,255,0.09)'
+      ctx.strokeStyle = 'rgba(255,190,110,0.12)'
       ctx.lineWidth = 1
       ctx.beginPath()
       ctx.arc(cx, cy, R, 0, Math.PI * 2)

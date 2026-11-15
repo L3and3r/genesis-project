@@ -90,7 +90,8 @@ export function TycoonPage() {
   const wait = (m: number) => (m >= 24 * 60 ? `nog ${Math.ceil(m / 1440)} dag${Math.ceil(m / 1440) > 1 ? 'en' : ''}` : `nog ${Math.ceil(m / 60)} uur`)
 
   return (
-    <main className="relative flex min-h-dvh flex-col bg-bg">
+    <main className="relative flex min-h-dvh flex-col bg-bg sm:p-3">
+      <div className="relative flex flex-1 flex-col sm:border sm:border-line-strong">
       {/* bovenbalk */}
       <header className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-6">
         <div className="flex items-center gap-4">
@@ -226,7 +227,7 @@ export function TycoonPage() {
               </div>
             ) : (
               <>
-                <h1 className="mt-3 text-[clamp(2rem,6vw,3.2rem)] font-semibold leading-tight tracking-[-0.03em]">Jij bent Satoshi.</h1>
+                <h1 className="mt-3 text-[clamp(2rem,6vw,3.2rem)] font-semibold leading-tight tracking-[-0.01em]">Jij bent Satoshi.</h1>
                 <p className="mt-3 text-[17px] text-fg-2">
                   Doel: <span className="text-fg">10 computers</span>, en jij minder dan de helft van de rekenkracht.
                 </p>
@@ -277,7 +278,7 @@ export function TycoonPage() {
         {s.ended && quizScore !== null && (
           <Overlay key="end">
             <div className={cn('font-mono text-[11px] uppercase tracking-[0.2em]', won ? 'text-btc' : 'text-fault')}>{won ? 'Hoofdstuk 02 voltooid' : 'Doel niet gehaald'}</div>
-            <h1 className="mt-3 text-[clamp(2rem,6vw,3.2rem)] font-semibold leading-tight tracking-[-0.03em]">{won ? 'Een netwerk zonder baas.' : 'Nog te veel van jou.'}</h1>
+            <h1 className="mt-3 text-[clamp(2rem,6vw,3.2rem)] font-semibold leading-tight tracking-[-0.01em]">{won ? 'Een netwerk zonder baas.' : 'Nog te veel van jou.'}</h1>
             <div className="mt-6 grid grid-cols-3 gap-3 text-center">
               <Stat label="Computers" value={String(nodes(s))} />
               <Stat label="Bij anderen" value={`${Math.round(dec * 100)}%`} />
@@ -299,6 +300,7 @@ export function TycoonPage() {
           </Overlay>
         )}
       </AnimatePresence>
+      </div>
     </main>
   )
 }
@@ -406,8 +408,8 @@ function NetworkMap({ s }: { s: State }) {
         const p = pos(i)
         return (
           <motion.g key={m.id} initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} style={{ originX: `${p.x}px`, originY: `${p.y}px` }}>
-            <rect x={p.x - 9} y={p.y - 7} width={18} height={13} fill="#1d1d1d" stroke="#d6d6d6" strokeWidth={1.3} />
-            <rect x={p.x - 4} y={p.y + 6} width={8} height={2} fill="#d6d6d6" />
+            <rect x={p.x - 9} y={p.y - 7} width={18} height={13} fill="#1c1309" stroke="#ffd9a3" strokeWidth={1.3} />
+            <rect x={p.x - 4} y={p.y + 6} width={8} height={2} fill="#ffd9a3" />
             <text x={p.x} y={p.y + 22} textAnchor="middle" className="fill-fg-3 font-mono text-[9px]">
               {m.name}
             </text>

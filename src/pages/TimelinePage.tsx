@@ -54,7 +54,7 @@ export function TimelinePage() {
         <header className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <Eyebrow tone="btc">2008 — 2026</Eyebrow>
-            <h1 className="mt-4 text-[clamp(2.4rem,7vw,5rem)] font-semibold uppercase leading-[0.9] tracking-[-0.045em]">
+            <h1 className="mt-4 text-[clamp(2.4rem,7vw,5rem)] font-semibold uppercase leading-[0.9] tracking-[-0.01em]">
               Historical
               <br />
               <span className="text-fg-2">timeline</span>
@@ -120,7 +120,7 @@ export function TimelinePage() {
                 <AnimatedCounter
                   value={yearOf(event.date)}
                   format={(n) => String(Math.round(n))}
-                  className="tnum font-mono text-5xl font-medium leading-none tracking-tight text-btc sm:text-6xl"
+                  className="tnum font-mono text-5xl font-medium leading-none tracking-[-0.01em] text-btc sm:text-6xl"
                 />
               </div>
               <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -135,7 +135,7 @@ export function TimelinePage() {
                   </span>
                 )}
               </div>
-              <h2 className="mt-3 text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">{event.title}</h2>
+              <h2 className="mt-3 text-2xl font-semibold tracking-[-0.01em] sm:text-3xl">{event.title}</h2>
               <p className="mt-4 text-[15px] leading-relaxed text-fg-2">{event.description}</p>
 
               <div className="mt-8 flex items-center justify-between gap-3 border-t border-line pt-5">

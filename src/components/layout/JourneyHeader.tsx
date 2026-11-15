@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { cn } from '@/utils/cn'
-import { GenesisMark } from './HudFrame'
+import { GenesisMark, TerminalPath } from './HudFrame'
 
 interface JourneyHeaderProps {
   /** bv. "00 · Before Bitcoin" */
@@ -20,9 +20,8 @@ export function JourneyHeader({ crumb }: JourneyHeaderProps) {
       <div className="flex min-w-0 items-center gap-4">
         <Link to="/" className="flex items-center gap-2.5" aria-label="Terug naar start">
           <GenesisMark />
-          <span className="hidden font-mono text-[10.5px] uppercase tracking-[0.2em] text-fg-2 sm:inline">
-            Genesis Project
-          </span>
+          <span className="sr-only">Genesis Project</span>
+          <TerminalPath />
         </Link>
         {crumb && (
           <>

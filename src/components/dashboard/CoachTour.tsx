@@ -130,7 +130,7 @@ export function CoachTour() {
             initial={false}
             animate={{ top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }}
             transition={{ type: 'spring', stiffness: 260, damping: 32 }}
-            style={{ boxShadow: '0 0 0 9999px rgba(8,8,8,0.78), 0 0 24px rgba(247,147,26,0.35)' }}
+            style={{ boxShadow: '0 0 0 9999px rgba(10,7,3,0.78), 0 0 24px rgba(247,147,26,0.35)' }}
           />
         )}
       </AnimatePresence>
@@ -151,7 +151,7 @@ export function CoachTour() {
             <X size={14} />
           </button>
         </div>
-        <h2 id="tour-title" className="mt-3 text-lg font-semibold tracking-[-0.02em] text-fg">
+        <h2 id="tour-title" className="mt-3 text-lg font-semibold tracking-[-0.01em] text-fg">
           {step.title}
         </h2>
         <p className="mt-2 text-[14px] leading-relaxed text-fg-2">{step.body}</p>

@@ -7,7 +7,7 @@
 | ~~Contrast gedimde tekst~~ | **Opgelost na akkoord:** `fg-3` is nu #828282: 5,2:1 op de achtergrond, 4,9:1 op panelen, 4,6:1 op kaarten (WCAG AA). | — |
 | ~~FO: aantal whitepaper-secties~~ | **Besloten:** de Whitepaper Experience behandelt alle twaalf secties. | Vastgelegd in "Beslissingen na Sprint 1" in het project. |
 | **Historische review** | Tijdlijnteksten en hoofdstukintroducties zijn opgesteld met bronnen, maar nog niet extern gecontroleerd. | Review vóór publicatie. |
-| **Bundelgrootte** | Eén JS-bundel van 774 kB (242 kB gzip). Vite waarschuwt boven 500 kB. | Code-splitting per route (fase 8). |
+| **Bundelgrootte** | Eén JS-bundel van 776 kB (242 kB gzip). Vite waarschuwt boven 500 kB. | Code-splitting per route (fase 8). |
 | **Tycoon na 2009** | Het idee is één doorlopend spel tot nu, met hoofdstukken als tijdperken. Dat schuift de fasering uit de TO (fase 3 en verder) op en is nog niet besloten. | Besluit nemen vóór sprint 3. |
 | **Speelse finale (§12)** | De lancering zit nu aan het eind van de whitepaper-modus; in de spelroute begint hoofdstuk 02 direct na level 3. | Een speelse finale, of bewust weglaten. |
 

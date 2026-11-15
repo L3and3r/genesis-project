@@ -12,8 +12,8 @@ interface ChapterMotifProps {
 }
 
 const O = '#F7931A'
-const G = '#3a3a3a'
-const W = '#a0a0a0'
+const G = '#5c3f1c'
+const W = '#d29a58'
 
 /**
  * Eigen, abstracte visualisatie per hoofdstuk (viewBox 240×120).
@@ -21,8 +21,8 @@ const W = '#a0a0a0'
  */
 export function ChapterMotif({ motif, muted, active, className }: ChapterMotifProps) {
   const accent = muted ? G : O
-  const line = muted ? '#2a2a2a' : G
-  const soft = muted ? '#2f2f2f' : W
+  const line = muted ? '#3d2a13' : G
+  const soft = muted ? '#3d2a13' : W
   const draw = {
     initial: { pathLength: 0.25, opacity: 0.6 },
     animate: { pathLength: active ? 1 : 0.85, opacity: 1 },
@@ -48,7 +48,7 @@ export function ChapterMotif({ motif, muted, active, className }: ChapterMotifPr
       case 'paper': // document met 12 sectieregels
         return (
           <g>
-            <rect x={84} y={8} width={72} height={104} fill="#141414" stroke={line} />
+            <rect x={84} y={8} width={72} height={104} fill="#120c05" stroke={line} />
             <line x1={94} x2={146} y1={20} y2={20} stroke={accent} strokeWidth={2} />
             {Array.from({ length: 12 }, (_, i) => (
               <motion.line
@@ -73,7 +73,7 @@ export function ChapterMotif({ motif, muted, active, className }: ChapterMotifPr
             <rect x={104} y={44} width={32} height={32} fill={accent} opacity={muted ? 0.15 : 0.18} />
             <line x1={144} x2={186} y1={60} y2={60} stroke={line} strokeDasharray="2 4" />
             <rect x={186} y={50} width={20} height={20} fill="none" stroke={line} strokeDasharray="2 3" />
-            <text x={114} y={64} fill={muted ? G : '#fff'} fontSize={10} fontFamily="JetBrains Mono Variable, monospace">#0</text>
+            <text x={114} y={64} fill={muted ? G : '#ffd9a3'} fontSize={10} fontFamily="JetBrains Mono Variable, monospace">#0</text>
           </g>
         )
       case 'hash': // rij pogingen, één met voorloopnullen
@@ -154,7 +154,7 @@ export function ChapterMotif({ motif, muted, active, className }: ChapterMotifPr
               [210, 40],
               [120, 96],
             ].map(([x, y], i) => (
-              <rect key={i} x={x - 4} y={y - 4} width={8} height={8} fill="#141414" stroke={i === 0 || i === 3 ? accent : soft} />
+              <rect key={i} x={x - 4} y={y - 4} width={8} height={8} fill="#120c05" stroke={i === 0 || i === 3 ? accent : soft} />
             ))}
           </g>
         )

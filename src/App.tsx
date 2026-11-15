@@ -5,6 +5,7 @@ import { BrowserRouter, MemoryRouter, Navigate, Route, Routes, useLocation } fro
 /** Demo-build (gehoste artifact) gebruikt een router zonder URL-paden. */
 const Router = import.meta.env.VITE_ROUTER === 'memory' ? MemoryRouter : BrowserRouter
 import { PageTransition } from '@/components/animations/PageTransition'
+import { CrtOverlay } from '@/components/effects/CrtOverlay'
 import { useMotionAllowed } from '@/hooks/useMotionAllowed'
 import { useGameStore } from '@/store/gameStore'
 import { BeforeBitcoinPage } from '@/pages/BeforeBitcoinPage'
@@ -83,6 +84,7 @@ export default function App() {
       <Router>
         <AnimatedRoutes />
       </Router>
+      <CrtOverlay />
     </MotionConfig>
   )
 }

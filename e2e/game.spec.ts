@@ -5,12 +5,15 @@ test.describe('Spelmodus · opening', () => {
     void consoleErrors
     await page.goto('/')
     await expect(page.getByText('Alice heeft één munt.')).toBeVisible()
+    await expect(page.getByTestId('crt')).toHaveAttribute('data-motion', 'on')
     await page.getByRole('button', { name: 'Geef de munt aan Bob' }).click()
     await expect(page.getByText(/Maar Alice ook nog/)).toBeVisible()
     await page.getByRole('button', { name: 'Geef de munt aan Charlie' }).click()
     await expect(page.getByText('Drie eigenaren.')).toBeVisible()
     await page.getByRole('button', { name: /Kan het zonder bank/ }).click()
     await expect(page.getByRole('button', { name: /Speel level 1/ })).toBeVisible({ timeout: 8000 })
+    await expect(page.getByText('-----BEGIN PGP SIGNED MESSAGE-----')).toBeVisible()
+    await expect(page.getByText('Cypherpunks write code.', { exact: false })).toBeVisible()
 
     // hoofdstuk 00 is voltooid; bij terugkomst staat de titel er meteen
     await page.reload()

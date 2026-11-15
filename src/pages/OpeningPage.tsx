@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, RotateCcw } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Button } from '@/components/ui'
+import { Button, PgpBlock } from '@/components/ui'
 import { Actor } from '@/game/Actor'
 import { Coin } from '@/game/Coin'
 import { Draggable, DropZone } from '@/game/dnd'
@@ -134,8 +134,9 @@ export function OpeningPage() {
           </motion.section>
         ) : (
           <motion.section key="title" className="flex flex-1 flex-col items-center justify-center py-8 text-center">
+            <PgpBlock>
             <h1 aria-label="Bitcoin — The Genesis Project" className="flex flex-col items-center">
-              <span aria-hidden className="flex text-[clamp(3.5rem,13vw,9.5rem)] font-semibold leading-[0.82] tracking-[-0.055em]">
+              <span aria-hidden className="flex text-[clamp(3.5rem,13vw,9.5rem)] font-semibold leading-[0.82] tracking-[-0.01em]">
                 {'BITCOIN'.split('').map((l, i) => (
                   <motion.span
                     key={i}
@@ -166,11 +167,20 @@ export function OpeningPage() {
             >
               Geld zonder bank. <span className="text-btc">Jij gaat het bouwen.</span>
             </motion.p>
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1.3, duration: 0.8 }}
+              className="mt-3 text-[12px] text-fg-3"
+            >
+              “Cypherpunks write code.” · Eric Hughes, A Cypherpunk’s Manifesto, 1993
+            </motion.p>
+            </PgpBlock>
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.4, duration: 0.6 }}
-              className="mt-10 flex flex-col items-center gap-6"
+              className="mt-6 flex flex-col items-center gap-6"
             >
               <Button size="lg" onClick={() => navigate(next.to)} icon={<ArrowRight size={15} />}>
                 {next.label}

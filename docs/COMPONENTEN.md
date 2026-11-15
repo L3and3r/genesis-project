@@ -132,3 +132,13 @@ Design token erbij: `--color-fault` (#ff5f52), alleen voor ongeldig of gebroken 
 | `pages/chapters/TycoonPage.tsx` | Hoofdstuk 02 · Genesis Tycoon op `/chapter/02/play` |
 | `pages/chapters/tycoonLessons.tsx` | Aha-momenten: minen = gokken, difficulty, "Wat als" 51%, snelle check |
 | `gameStore.levelStars` / `recordLevel` | Welke levels gespeeld zijn (de opslag heet nog "sterren"; sterren worden niet meer getoond) |
+
+## Cypherpunk-stijl (15 november 2026)
+
+| Onderdeel | Bestand | Wat het doet |
+|---|---|---|
+| CrtOverlay | `components/effects/CrtOverlay.tsx` | Vaste laag over de hele app: scanlines, vignet; rolbalk en flikkering alleen als beweging mag (`data-motion`) |
+| PgpBlock | `components/ui/PgpBlock.tsx` | Bericht in PGP-stijl; de "handtekening" is de echte genesis-hash (vormgeving, geen echte PGP) |
+| TerminalPath | `components/layout/HudFrame.tsx` | Shellprompt met het huidige pad, `satoshi@genesis:~/level/1$`, in alle kopbalken |
+| `.type-in` · `.cursor` · `.prompt` | `index.css` | Regel wordt getypt (alleen visueel, tekst staat direct in de DOM), knipperende blokcursor, `> ` voor opdrachten |
+| Stage / TycoonPage | | Speelveld in een terminalvenster met titelbalk |

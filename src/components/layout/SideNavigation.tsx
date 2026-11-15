@@ -35,9 +35,9 @@ export function SideNavigation() {
         </ul>
         <div className="mt-auto hidden border-t border-line p-4 xl:block">
           <div className="font-mono text-[9.5px] uppercase leading-relaxed tracking-[0.16em] text-fg-3">
-            Sprint 01
+            v0.3 · sprint 02
             <br />
-            Visual foundation
+            cypherpunks write code
           </div>
         </div>
       </nav>

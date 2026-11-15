@@ -54,10 +54,10 @@ export function NetworkStatCard({ label, sublabel, value, format, unit, origin, 
             <AnimatedCounter
               value={value}
               format={format}
-              className={cn('tnum truncate font-mono text-[22px] font-medium leading-none tracking-tight', emphasis ? 'text-btc' : 'text-fg')}
+              className={cn('tnum truncate font-mono text-[22px] font-medium leading-none tracking-[-0.01em]', emphasis ? 'text-btc' : 'text-fg')}
             />
           ) : (
-            <span className={cn('tnum truncate font-mono text-[22px] font-medium leading-none tracking-tight', emphasis ? 'text-btc' : 'text-fg')}>
+            <span className={cn('tnum truncate font-mono text-[22px] font-medium leading-none tracking-[-0.01em]', emphasis ? 'text-btc' : 'text-fg')}>
               {value}
             </span>
           )}

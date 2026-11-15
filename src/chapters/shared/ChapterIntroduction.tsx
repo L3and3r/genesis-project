@@ -50,11 +50,11 @@ export function ChapterIntroduction({ chapter }: { chapter: ChapterMeta }) {
           <span
             aria-hidden
             className="pointer-events-none absolute -top-20 right-0 select-none font-mono text-[7rem] font-medium leading-none text-transparent sm:-top-24 sm:text-[9rem] lg:right-auto lg:left-[55%]"
-            style={{ WebkitTextStroke: '1px #292929' }}
+            style={{ WebkitTextStroke: '1px #3d2a13' }}
           >
             {chapter.id}
           </span>
-          <h1 className="relative text-[clamp(2.4rem,6vw,4.25rem)] font-semibold uppercase leading-[0.92] tracking-[-0.045em]">
+          <h1 className="relative text-[clamp(2.4rem,6vw,4.25rem)] font-semibold uppercase leading-[0.92] tracking-[-0.01em]">
             {chapter.title}
           </h1>
         </div>

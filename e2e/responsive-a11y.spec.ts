@@ -28,6 +28,8 @@ test.describe('Minder beweging', () => {
     void consoleErrors
     await page.goto('/')
     await expect(page.getByTitle('Beweging is beperkt door je systeeminstelling')).toBeDisabled()
+    // de CRT-laag staat stil: geen flikkering of rolbalk
+    await expect(page.getByTestId('crt')).toHaveAttribute('data-motion', 'off')
     await page.getByRole('button', { name: 'Geef de munt aan Bob' }).click()
     await expect(page.getByText(/Maar Alice ook nog/)).toBeVisible()
     await page.goto('/chapter/02/play')

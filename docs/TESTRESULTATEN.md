@@ -178,3 +178,16 @@ Wijzigingen in de tests:
 - **Vervallen:** de twee tests van de oude introductie (START YOUR JOURNEY, Enter), de scrollcheck op `/intro` en de test van de verhaalversie.
 
 Handmatig bekeken: tycoon met de nieuwe beweging-knop op 1440 en 390 px; de bovenbalk blijft op één regel (desktop) en loopt netjes door (mobiel).
+
+## Cypherpunk-stijl (15 november 2026)
+| Controle | Resultaat |
+|---|---|
+| Lint + typecheck | ✅ 0 fouten |
+| Unit tests | ✅ 113 / 113 |
+| End-to-end | ✅ 67 / 67 (standaard aantal workers) |
+| Vloeiendheid | ✅ 60 fps, 0 ms lange taken op `/`, `/control-room`, `/chapter/02/play` (3 s gemeten) |
+| Productie-build | 776 kB JS (242 kB gzip), 63 kB CSS (14 kB gzip) |
+
+Nieuw in de tests: CRT-laag aan bij beweging en uit bij "minder beweging"; titelscherm toont het PGP-blok en het manifest-citaat.
+Gevonden: met 4 parallelle browsers op 2 kernen haperde de doorlooptest. Oorzaak: level 2 rekende het minen synchroon in de klik. Nu vooruitgerekend; de klik reageert direct.
+Handmatig bekeken op 1440 en 390 px: opening, titel, level 1, tycoon, Control Room, whitepaper §2, hoofdstukken, tijdlijn, hoofdstuk 00.

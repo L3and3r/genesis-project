@@ -14,7 +14,7 @@ export function ComingSoonPage({ title, plannedIn }: ComingSoonPageProps) {
   return (
     <main className="hud-grid flex h-dvh flex-col items-center justify-center px-6 text-center">
       <Eyebrow tone="btc">Coming soon</Eyebrow>
-      <h1 className="mt-4 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{title}</h1>
+      <h1 className="mt-4 text-3xl font-semibold tracking-[-0.01em] sm:text-4xl">{title}</h1>
       <p className="mt-3 font-mono text-xs text-fg-3">Gepland in {plannedIn}</p>
       <Button variant="ghost" className="mt-10" icon={<ArrowLeft size={14} />} onClick={() => navigate('/')}>
         Terug naar start

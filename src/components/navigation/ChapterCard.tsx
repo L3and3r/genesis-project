@@ -37,7 +37,7 @@ export function ChapterCard({ chapter, status, current, requires }: ChapterCardP
         <ChapterMotif motif={chapter.motif} muted={locked} active={hover} className="p-3" />
         <span
           className={cn(
-            'absolute left-4 top-3 font-mono text-[34px] font-medium leading-none tracking-tight',
+            'absolute left-4 top-3 font-mono text-[34px] font-medium leading-none tracking-[-0.01em]',
             locked ? 'text-fg-3/40' : current ? 'text-btc' : 'text-fg/90',
           )}
         >
@@ -47,7 +47,7 @@ export function ChapterCard({ chapter, status, current, requires }: ChapterCardP
       </div>
       <div className="flex flex-1 flex-col p-4">
         <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-fg-3">{chapter.period}</div>
-        <h3 className={cn('mt-1.5 text-lg font-semibold tracking-[-0.02em]', locked ? 'text-fg-3' : 'text-fg')}>{chapter.title}</h3>
+        <h3 className={cn('mt-1.5 text-lg font-semibold tracking-[-0.01em]', locked ? 'text-fg-3' : 'text-fg')}>{chapter.title}</h3>
         <p className={cn('mt-2 text-[13.5px] leading-relaxed', locked ? 'text-fg-3/80' : 'text-fg-2')}>{chapter.intro}</p>
         <div className="mt-auto flex items-center justify-between gap-3 pt-5">
           <StatusIndicator status={status} />

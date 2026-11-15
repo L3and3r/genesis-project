@@ -1,28 +1,29 @@
-@import '@fontsource-variable/inter';
 @import '@fontsource-variable/jetbrains-mono';
 @import 'tailwindcss';
 
 /*
- * GENESIS DESIGN TOKENS
- * Bron: Sprint 1 §2 (gaat voor op de voorbeeldtokens in hoofd-TO §2.7).
+ * GENESIS DESIGN TOKENS · amber terminal (cypherpunk), 15 november 2026
+ * Alles is fosfor op een oude CRT: één kleurfamilie, hiërarchie via helderheid en gloed.
+ * Contrast (WCAG AA) gemeten op bg/bg-2/card: fg 14+, fg-2 7,6+, fg-3 5,0+, btc 8,2+.
  */
 @theme {
   --color-btc: #f7931a;
   --color-btc-soft: #ffb35c; /* lichtere tint, alleen voor economische mijlpalen */
   --color-btc-dim: rgb(247 147 26 / 0.14);
 
-  --color-bg: #080808;
-  --color-bg-2: #111111;
-  --color-card: #181818;
-  --color-line: #292929;
-  --color-line-strong: #3a3a3a;
+  --color-bg: #0a0703;
+  --color-bg-2: #100b05;
+  --color-card: #171007;
+  --color-line: #3d2a13;
+  --color-line-strong: #5c3f1c;
 
-  --color-fg: #ffffff;
-  --color-fg-2: #a0a0a0;
-  --color-fg-3: #828282; /* ≥ 4,5:1 op bg (WCAG AA), besluit na sprint 1 */
+  --color-fg: #ffd9a3; /* helder fosfor */
+  --color-fg-2: #d29a58;
+  --color-fg-3: #a87b48; /* ≥ 5:1 op alle ondergronden */
   --color-fault: #ff5f52; /* alleen voor ongeldig/gebroken (handtekening, hash, regel); sprint 2 */
 
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Terminal: alles monospace */
+  --font-sans: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
 
   /* Bewust bijna haaks: geen "overal afgeronde kaarten" */
@@ -45,6 +46,20 @@
   @keyframes blink {
     50% { opacity: 0; }
   }
+  @keyframes crt-flicker {
+    0%, 100% { opacity: 1; }
+    47% { opacity: 0.985; }
+    50% { opacity: 0.94; }
+    53% { opacity: 0.99; }
+  }
+  @keyframes crt-roll {
+    from { transform: translateY(-30%); }
+    to { transform: translateY(130vh); }
+  }
+  @keyframes type-in {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
 }
 
 @layer base {
@@ -60,13 +75,19 @@
     background: var(--color-bg);
     color: var(--color-fg);
     font-family: var(--font-sans);
-    font-feature-settings: 'cv11', 'ss01';
     -webkit-font-smoothing: antialiased;
+    /* fosforgloed op alle tekst */
+    text-shadow: 0 0 1px rgb(255 190 110 / 0.35), 0 0 10px rgb(247 147 26 / 0.12);
     text-rendering: optimizeLegibility;
   }
   ::selection {
     background: var(--color-btc);
     color: #000;
+    text-shadow: none;
+  }
+  /* zwarte tekst op oranje vlakken zonder gloed */
+  .text-black {
+    text-shadow: none;
   }
   :focus-visible {
     outline: 1px solid var(--color-btc);
@@ -81,8 +102,8 @@
   /* Subtiel meetraster voor control-room-vlakken */
   .hud-grid {
     background-image:
-      linear-gradient(to right, rgb(255 255 255 / 0.025) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(255 255 255 / 0.025) 1px, transparent 1px);
+      linear-gradient(to right, rgb(255 190 110 / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 190 110 / 0.035) 1px, transparent 1px);
     background-size: 48px 48px;
   }
   /* Simulatiegegevens krijgen een gearceerde ondergrond: nooit verwarren met historie */
@@ -92,6 +113,58 @@
       rgb(247 147 26 / 0.06) 0 1px,
       transparent 1px 6px
     );
+  }
+}
+
+@layer components {
+  /* CRT-laag over het hele scherm: scanlines, vignet, rolbalk en flikkering */
+  .crt {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+  }
+  .crt-scanlines {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.2) 0 1px, transparent 1px 3px);
+  }
+  .crt-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.55) 100%);
+  }
+  .crt-roll {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 18vh;
+    background: linear-gradient(to bottom, transparent, rgb(255 190 110 / 0.035), transparent);
+    animation: crt-roll 9s linear infinite;
+    will-change: transform;
+  }
+  .crt[data-motion='on'] {
+    animation: crt-flicker 6s steps(1) infinite;
+  }
+  .crt[data-motion='off'] .crt-roll {
+    display: none;
+  }
+  /* knipperende blokcursor achter een regel */
+  .cursor::after {
+    content: '█';
+    margin-left: 0.15em;
+    color: var(--color-btc);
+    animation: var(--animate-blink);
+  }
+  /* regel wordt "getypt" (alleen visueel; de tekst staat meteen in de DOM) */
+  .type-in {
+    animation: type-in 0.9s steps(28, end) both;
+  }
+  /* terminalprompt voor een regel */
+  .prompt::before {
+    content: '> ';
+    color: var(--color-btc);
   }
 }
 
