@@ -1,23 +1,13 @@
 import { expect, test } from './fixtures'
 
-test.describe('Introductie', () => {
-  test('START YOUR JOURNEY toont de tijdlijn en de eerste gebeurtenis', async ({ page, consoleErrors }) => {
+test.describe('Oude adressen', () => {
+  test('de oude introductie en de verhaalversie van 02 sturen door', async ({ page, consoleErrors }) => {
     void consoleErrors
     await page.goto('/intro')
-    await expect(page.getByRole('heading', { name: /Bitcoin — The Genesis Project/ })).toBeVisible()
-    await page.getByRole('button', { name: /Start your journey/i }).click()
-    await expect(page.locator('#first-event')).toHaveText('The Whitepaper')
-    await expect(page.getByText('Vanaf hier ben jij Satoshi.')).toBeVisible()
-    await page.getByRole('button', { name: /Begin bij het probleem/ }).click()
-    await expect(page).toHaveURL(/\/before-bitcoin$/)
-  })
-
-  test('Enter start de reis', async ({ page, consoleErrors }) => {
-    void consoleErrors
-    await page.goto('/intro')
-    await page.waitForTimeout(500)
-    await page.keyboard.press('Enter')
-    await expect(page.locator('#first-event')).toBeVisible()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.getByText('Alice heeft één munt.')).toBeVisible()
+    await page.goto('/chapter/02/verhaal')
+    await expect(page).toHaveURL(/\/chapter\/02\/play$/)
   })
 })
 
@@ -48,8 +38,8 @@ test.describe('Hoofdstuk 00 · Before Bitcoin', () => {
     // herladen: voortgang is bewaard
     await page.goto('/chapters')
     await expect(page.getByRole('link', { name: /Hoofdstuk 00/ })).toContainText('Voltooid')
-    await page.goto('/intro')
-    await expect(page.getByRole('button', { name: /Continue journey/ })).toContainText('01')
+    await page.goto('/')
+    await expect(page.getByRole('button', { name: /Speel level 1/ })).toBeVisible({ timeout: 8000 })
   })
 })
 

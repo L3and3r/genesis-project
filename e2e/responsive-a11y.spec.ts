@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures'
 
-const ROUTES = ['/', '/level/1', '/level/2', '/level/3', '/level/4', '/level/5', '/level/6', '/chapter/02/play', '/intro', '/before-bitcoin', '/timeline', '/control-room', '/chapters', '/chapter/00', '/chapter/01', '/chapter/05', '/chapter/01/play/1', '/chapter/01/play/2', '/chapter/01/play/3', '/chapter/01/play/4', '/chapter/01/play/5', '/chapter/01/play/6', '/chapter/01/play/7', '/chapter/01/play/8', '/chapter/01/play/9', '/chapter/01/play/10', '/chapter/01/play/11', '/sandbox']
+const ROUTES = ['/', '/level/1', '/level/2', '/level/3', '/level/4', '/level/5', '/level/6', '/chapter/02/play', '/before-bitcoin', '/timeline', '/control-room', '/chapters', '/chapter/00', '/chapter/01', '/chapter/05', '/chapter/01/play/1', '/chapter/01/play/2', '/chapter/01/play/3', '/chapter/01/play/4', '/chapter/01/play/5', '/chapter/01/play/6', '/chapter/01/play/7', '/chapter/01/play/8', '/chapter/01/play/9', '/chapter/01/play/10', '/chapter/01/play/11', '/sandbox']
 
 test.describe('Responsive @mobile', () => {
   for (const route of ROUTES) {
@@ -24,13 +24,14 @@ test.describe('Responsive @mobile', () => {
 test.describe('Minder beweging', () => {
   test.use({ reducedMotion: 'reduce' })
 
-  test('respecteert prefers-reduced-motion en de intro blijft werken', async ({ page, consoleErrors }) => {
+  test('respecteert prefers-reduced-motion; opening en tycoon blijven werken', async ({ page, consoleErrors }) => {
     void consoleErrors
-    await page.goto('/intro')
-    await expect(page.getByRole('button', { name: /Beweging uit · systeem|Animaties/ }).first()).toBeVisible()
+    await page.goto('/')
     await expect(page.getByTitle('Beweging is beperkt door je systeeminstelling')).toBeDisabled()
-    await page.getByRole('button', { name: /Start your journey/i }).click()
-    await expect(page.locator('#first-event')).toBeVisible()
+    await page.getByRole('button', { name: 'Geef de munt aan Bob' }).click()
+    await expect(page.getByText(/Maar Alice ook nog/)).toBeVisible()
+    await page.goto('/chapter/02/play')
+    await expect(page.getByTitle('Beweging is beperkt door je systeeminstelling')).toBeDisabled()
   })
 })
 

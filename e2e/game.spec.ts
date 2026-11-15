@@ -224,10 +224,4 @@ test.describe('Hoofdstuk 02 · Genesis Tycoon', () => {
     await expect(page.getByRole('heading', { name: 'Een netwerk zonder baas.' })).toBeVisible()
     await expect(page.getByText('Hoofdstuk 02 voltooid')).toBeVisible()
   })
-
-  test('de korte verhaalversie blijft bereikbaar', async ({ page, consoleErrors }) => {
-    void consoleErrors
-    await page.goto('/chapter/02/verhaal')
-    await expect(page.getByText(/Jij bent Satoshi/)).toBeVisible()
-  })
 })

@@ -148,10 +148,6 @@ export const useGameStore = create<GameState>()(
   ),
 )
 
-/** Is er voortgang om te hervatten? */
-export const hasProgress = (s: Pick<GameState, 'startedChapters' | 'completedChapters'>) =>
-  s.startedChapters.length > 0 || s.completedChapters.length > 0
-
 /** Status van een hoofdstuk voor tegels en indicatoren. */
 export function chapterStatus(
   id: string,

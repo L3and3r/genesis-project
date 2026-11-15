@@ -4,6 +4,7 @@ import { useEffect, useReducer, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui'
 import { GenesisMark } from '@/components/layout/HudFrame'
+import { MotionToggle } from '@/game/Stage'
 import {
   blockSeconds,
   choiceLabel,
@@ -132,6 +133,7 @@ export function TycoonPage() {
           <span className="text-fg-3">DOEL</span>
           <Goal label="computers" value={`${nodes(s)}/${GOAL.nodes}`} ok={nodes(s) >= GOAL.nodes} />
           <Goal label="bij anderen" value={`${Math.round(dec * 100)}%`} ok={dec >= GOAL.decentralisation} />
+          <MotionToggle />
         </div>
       </header>
 

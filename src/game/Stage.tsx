@@ -8,7 +8,8 @@ import { useMotionAllowed } from '@/hooks/useMotionAllowed'
 import { useSettingsStore } from '@/store/settingsStore'
 import { DnDProvider } from './dnd'
 
-function MotionToggle() {
+/** Beweging aan/uit; ook gebruikt in de Genesis Tycoon. */
+export function MotionToggle() {
   const reduced = useSettingsStore((s) => s.reducedMotion)
   const setReduced = useSettingsStore((s) => s.setReducedMotion)
   const system = useReducedMotion()

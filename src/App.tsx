@@ -13,7 +13,6 @@ import { ChaptersPage } from '@/pages/ChaptersPage'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { ControlRoomPage } from '@/pages/ControlRoomPage'
 import { DesignSystemPage } from '@/pages/DesignSystemPage'
-import { IntroPage } from '@/pages/IntroPage'
 import { Level1Page } from '@/pages/levels/Level1Page'
 import { Level2Page } from '@/pages/levels/Level2Page'
 import { Level3Page } from '@/pages/levels/Level3Page'
@@ -21,7 +20,6 @@ import { Level4Page } from '@/pages/levels/Level4Page'
 import { Level5Page } from '@/pages/levels/Level5Page'
 import { Level6Page } from '@/pages/levels/Level6Page'
 import { TycoonPage } from '@/pages/chapters/TycoonPage'
-import { Chapter2StoryPage } from '@/pages/chapters/Chapter2StoryPage'
 import { OpeningPage } from '@/pages/OpeningPage'
 import { TimelinePage } from '@/pages/TimelinePage'
 import { WhitepaperPage } from '@/pages/WhitepaperPage'
@@ -47,7 +45,8 @@ function AnimatedRoutes() {
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname.startsWith('/chapter/01/play') ? '/chapter/01/play' : location.pathname}>
         <Route path="/" element={<PageTransition><OpeningPage /></PageTransition>} />
-        <Route path="/intro" element={<PageTransition><IntroPage /></PageTransition>} />
+        {/* oude introductie (sprint 1) is vervangen door de opening */}
+        <Route path="/intro" element={<Navigate to="/" replace />} />
         <Route path="/level/1" element={<PageTransition><Level1Page /></PageTransition>} />
         <Route path="/level/2" element={<PageTransition><Level2Page /></PageTransition>} />
         <Route path="/level/3" element={<PageTransition><Level3Page /></PageTransition>} />
@@ -55,7 +54,7 @@ function AnimatedRoutes() {
         <Route path="/level/5" element={<PageTransition><Level5Page /></PageTransition>} />
         <Route path="/level/6" element={<PageTransition><Level6Page /></PageTransition>} />
         <Route path="/chapter/02/play" element={<PageTransition><TycoonPage /></PageTransition>} />
-        <Route path="/chapter/02/verhaal" element={<PageTransition><Chapter2StoryPage /></PageTransition>} />
+        <Route path="/chapter/02/verhaal" element={<Navigate to="/chapter/02/play" replace />} />
         <Route path="/before-bitcoin" element={<PageTransition><BeforeBitcoinPage /></PageTransition>} />
         <Route path="/timeline" element={<PageTransition><TimelinePage /></PageTransition>} />
         <Route path="/control-room" element={<PageTransition><ControlRoomPage /></PageTransition>} />
