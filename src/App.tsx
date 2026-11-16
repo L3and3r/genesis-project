@@ -22,6 +22,7 @@ import { Level5Page } from '@/pages/levels/Level5Page'
 import { Level6Page } from '@/pages/levels/Level6Page'
 import { TycoonPage } from '@/pages/chapters/TycoonPage'
 import { Era1Page } from '@/pages/eras/Era1Page'
+import { OverflowPage } from '@/pages/proef/OverflowPage'
 import { OpeningPage } from '@/pages/OpeningPage'
 import { TimelinePage } from '@/pages/TimelinePage'
 import { WhitepaperPage } from '@/pages/WhitepaperPage'
@@ -64,6 +65,7 @@ function AnimatedRoutes() {
         <Route path="/chapter/01/play/:n?" element={<PageTransition><WhitepaperPage /></PageTransition>} />
         <Route path="/chapter/02" element={<Navigate to="/chapter/02/play" replace />} />
         <Route path="/chapter/03/play" element={<PageTransition><Era1Page /></PageTransition>} />
+        <Route path="/proef/overflow" element={<OverflowPage />} />
         <Route path="/chapter/03" element={<Navigate to="/chapter/03/play" replace />} />
         <Route path="/chapter/:id" element={<PageTransition><ChapterIntroPage /></PageTransition>} />
         <Route path="/design-system" element={<PageTransition><DesignSystemPage /></PageTransition>} />

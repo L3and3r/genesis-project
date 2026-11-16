@@ -196,6 +196,9 @@ export function OpeningPage() {
                 <Link to="/chapter/01/play" className="hover:text-fg">
                   Whitepaper-modus
                 </Link>
+                <Link to="/proef/overflow" className="text-btc hover:text-fg">
+                  Proef: de overflow-nacht
+                </Link>
               </div>
             </motion.div>
           </motion.section>
