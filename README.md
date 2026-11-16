@@ -48,6 +48,7 @@ De app draait volledig in de browser: geen backend, geen externe API's, fonts lo
 | `/level/1` … `/level/3` | Hoofdstuk 01 als spel: Het zegel, De keten, De race. Level 3 rondt 01 af |
 | `/level/4` … `/level/6` | Extra levels: De beloning, Licht reizen, Munten en privacy |
 | `/chapter/02/play` | Hoofdstuk 02 · Genesis Tycoon (3 januari – 5 oktober 2009); `/chapter/02` stuurt hierheen |
+| `/chapter/03/play` | Hoofdstuk 03 · Tijdperk 1 · Wapenwedloop (2010 tot de eerste halving); `/chapter/03` stuurt hierheen |
 | `/chapter/01/play/:n` | Whitepaper-modus: 12 secties met demo's, drie niveaus, Launch the network |
 | `/before-bitcoin` | Hoofdstuk 00 als scenario's (verdieping): bank, dubbel uitgeven, het alternatief |
 | `/timeline` | Historische tijdlijn 2008–2026 met filter, detail en bronnen |

@@ -117,6 +117,8 @@ export interface State {
   dangerShownAt: number
   attacks: { n: 1 | 2; z: number; q: number; p: number; success: boolean }[]
   myBlocksToday: number[]
+  /** Aantal blokken dat jij solo vond (voor de weergave) */
+  found: number
   halvingAt: number | null
   sold: { t: number; btc: number; usd: number }[]
   log: LogLine[]
@@ -249,6 +251,7 @@ export function initialState(seed = 2010): State {
     dangerShownAt: -Infinity,
     attacks: [],
     myBlocksToday: [],
+    found: 0,
     halvingAt: null,
     sold: [],
     log: [],
@@ -638,7 +641,7 @@ function mine(s: State, dt: number): State {
       n = { ...n, difficulty: d, periodStart: n.t }
     }
   }
-  n = { ...n, btc: n.btc + earned }
+  n = { ...n, btc: n.btc + earned, found: n.found + mineCount }
   if (mineCount > 0) n = log(n, mineCount === 1 ? 'Jij vond een blok: +50 BTC' : `Jij vond ${mineCount} blokken`, 'btc')
   return n
 }

@@ -1,6 +1,6 @@
 # Sprint 3 — Tijdperk 1 · Wapenwedloop (2010–2012)
 
-Status: **stap 1–2 klaar (engine + balans), wacht op akkoord voor stap 3 (scherm).** Besluiten 16 november 2026: speler wordt node runner na Satoshi's vertrek · koers alleen bij mijlpalen · elk tijdperk los te starten.
+Status: **stap 1–3 klaar (engine, balans, scherm). Volgende: stap 4 (aha-momenten).** Besluiten 16 november 2026: speler wordt node runner na Satoshi's vertrek · koers alleen bij mijlpalen · elk tijdperk los te starten.
 Eis van Leander: **het spel moet echt uitdagend zijn en je grijpen.**
 
 ## Wat "uitdagend" hier betekent (gemeten)
@@ -82,7 +82,7 @@ Mallory huurt rekenkracht en probeert een exchange te beroven met een dubbele be
 ## Stappen (stop na elke stap)
 1. ✅ Ontwerp vastleggen (dit document)
 2. ✅ Engine (`src/game/era1/`) + 14 tests op historische ijkpunten en regels + 6 balanstests → **stop: balansresultaten laten zien**
-3. Scherm: netwerkkaart, meters, acties, gebeurteniskaarten, aftelklok
+3. ✅ Scherm op `/chapter/03/play`: de ring, jouw stand, het netwerk, acties met sneltoetsen, berichten, crisis met aftelklok, intro en eindstand
 4. Aha-momenten en Satoshi-moment
 5. Startpunt per tijdperk; koppeling met hoofdstuk 02 en hoofdstukoverzicht
 6. Tests, mobiel, documentatie, demo
@@ -95,3 +95,23 @@ Mallory huurt rekenkracht en probeert een exchange te beroven met een dubbele be
 - [BitcoinTalk: "You are threatening Bitcoin's security" (DeepBit, mei 2011)](https://bitcointalk.org/index.php?topic=8653.0)
 - [ArtForz 20–30% van de rekenkracht (Theymos, 3 okt 2010)](https://ofnumbers.com/2014/04)
 - [GHash.io belooft onder 40% te blijven (TechCrunch, juli 2014)](https://techcrunch.com/2014/07/16/popular-bitcoin-mining-pool-promises-to-restrict-its-compute-power-to-prevent-feared-51-fiasco)
+
+## Stap 3 — het scherm (16 november 2026)
+**Het opvallende element: de ring.** Alle rekenkracht van het netwerk als één donut, per partij van groot naar klein met de klok mee vanaf boven. Onderaan staat de helft als harde streep. Loopt de grootste partij daar voorbij, dan zie je het meteen.
+- **Kleuren:** jij in Bitcoin-oranje en dikker; andere partijen in fosfor. Boven 42% kleurt een partij oranjerood en gloeit; boven 50% rood en knipperend.
+- **Losse miners:** korrelig patroon van duizenden streepjes, omdat het veel kleine partijen zijn.
+- **Buitenring:** dunne lijn die aftelt naar blok 210.000, met een streepje per 4 difficulty-periodes.
+- **Midden:** datum, blokhoogte, blokken tot de halving; "+50 BTC" licht op als jij solo een blok vindt.
+
+**Rond de ring:**
+- **Links (jij):** BTC, spaargeld, stroom met dagen over, rekenkracht en aandeel, hardware, pool, reputatie, logboek.
+- **Rechts (netwerk):** gebruikers met doel, koers met mijlpaal, rekenkracht, difficulty, tijd per blok, en "als Mallory nu rekenkracht huurt".
+- **Onderaan:** acties als shellcommando's met sneltoets (`$ koop gpu [G]`), met de reden als iets nog niet kan; daaronder "mine bij" met kosten per pool.
+
+**Berichten:** elke gebeurtenis komt binnen als mail (from / date / subject). Wat-als-momenten (Mallory, verlies) hebben het label "wat als · geen historisch feit". Satoshi's vertrek komt van zijn eigen adres.
+
+**Crisis:** de ring maakt plaats voor twee ketens die blok voor blok groeien, een aftelklok in uren, een balk "rekenkracht op de reparatie" met de 50%-streep, en de acties met sneltoetsen R/F/M/B/A.
+
+**Sneltoetsen:** spatie pauze, 1–3 snelheid, C/G/P kopen, V verkopen, U aan/uit, T vertellen, W waarschuwen, E eigen pool.
+
+**Tests:** 3 end-to-end-tests (intro → Pizza Day → crisis met sneltoets → GPU → Satoshi's vertrek; Mallory-bericht; mobiel zonder horizontaal scrollen). Volledige set: 133 unit, 70 end-to-end.

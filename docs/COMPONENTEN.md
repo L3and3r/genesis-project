@@ -142,3 +142,15 @@ Design token erbij: `--color-fault` (#ff5f52), alleen voor ongeldig of gebroken 
 | TerminalPath | `components/layout/HudFrame.tsx` | Shellprompt met het huidige pad, `satoshi@genesis:~/level/1$`, in alle kopbalken |
 | `.type-in` · `.cursor` · `.prompt` | `index.css` | Regel wordt getypt (alleen visueel, tekst staat direct in de DOM), knipperende blokcursor, `> ` voor opdrachten |
 | Stage / TycoonPage | | Speelveld in een terminalvenster met titelbalk |
+
+## Tijdperk 1 · Wapenwedloop (sprint 3)
+
+| Onderdeel | Bestand | Wat het doet |
+|---|---|---|
+| Engine | `game/era1/engine.ts` · `history.ts` | Spelregels en historische ijkpunten, deterministisch, getest |
+| Computerspelers | `game/era1/bots.ts` | Strategieën voor de balanstest (`balance.test.ts`) en het meetinstrument (`balance/balance.sim.test.ts`, met `N=…`) |
+| Era1Page | `pages/eras/Era1Page.tsx` | Scherm op `/chapter/03/play`: kop, bord, sneltoetsen |
+| Ring · Legend | `pages/eras/era1/Ring.tsx` · `slices.ts` | De verdeling van de rekenkracht met de 50%-streep en de weg naar de halving |
+| EventCard · Intro · End | `pages/eras/era1/Cards.tsx` | Berichten als mail, startscherm, eindstand of verlies |
+| Crisis | `pages/eras/era1/Crisis.tsx` | De overflow-race: twee ketens, aftelklok, acties |
+| Command | `pages/eras/era1/Command.tsx` | Actie als shellcommando met sneltoets en reden |

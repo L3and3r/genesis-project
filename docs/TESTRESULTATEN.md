@@ -191,3 +191,14 @@ Handmatig bekeken: tycoon met de nieuwe beweging-knop op 1440 en 390 px; de bove
 Nieuw in de tests: CRT-laag aan bij beweging en uit bij "minder beweging"; titelscherm toont het PGP-blok en het manifest-citaat.
 Gevonden: met 4 parallelle browsers op 2 kernen haperde de doorlooptest. Oorzaak: level 2 rekende het minen synchroon in de klik. Nu vooruitgerekend; de klik reageert direct.
 Handmatig bekeken op 1440 en 390 px: opening, titel, level 1, tycoon, Control Room, whitepaper §2, hoofdstukken, tijdlijn, hoofdstuk 00.
+
+## Sprint 3 · tijdperk 1 (16 november 2026)
+| Controle | Resultaat |
+|---|---|
+| Lint + typecheck | ✅ 0 fouten |
+| Unit tests | ✅ 133 / 133 (nieuw: 14 regels en ijkpunten van tijdperk 1, 6 balanstests) |
+| End-to-end | ✅ 70 / 70 (nieuw: 3 voor tijdperk 1), era1-tests 2× herhaald: stabiel |
+| Console-errors | ✅ geen |
+| Productie-build | 827 kB JS (258 kB gzip) |
+
+Gevonden en opgelost: twee berichten kort na elkaar stonden heel even allebei in beeld; het volgende bericht wacht nu tot het vorige weg is.

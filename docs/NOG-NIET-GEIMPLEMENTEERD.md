@@ -7,7 +7,7 @@
 | ~~Contrast gedimde tekst~~ | **Opgelost na akkoord:** `fg-3` is nu #828282: 5,2:1 op de achtergrond, 4,9:1 op panelen, 4,6:1 op kaarten (WCAG AA). | — |
 | ~~FO: aantal whitepaper-secties~~ | **Besloten:** de Whitepaper Experience behandelt alle twaalf secties. | Vastgelegd in "Beslissingen na Sprint 1" in het project. |
 | **Historische review** | Tijdlijnteksten en hoofdstukintroducties zijn opgesteld met bronnen, maar nog niet extern gecontroleerd. | Review vóór publicatie. |
-| **Bundelgrootte** | Eén JS-bundel van 776 kB (242 kB gzip). Vite waarschuwt boven 500 kB. | Code-splitting per route (fase 8). |
+| **Bundelgrootte** | Eén JS-bundel van 827 kB (258 kB gzip). Vite waarschuwt boven 500 kB. | Code-splitting per route (fase 8). |
 | **Tycoon na 2009** | Het idee is één doorlopend spel tot nu, met hoofdstukken als tijdperken. Dat schuift de fasering uit de TO (fase 3 en verder) op en is nog niet besloten. | Besluit nemen vóór sprint 3. |
 | **Speelse finale (§12)** | De lancering zit nu aan het eind van de whitepaper-modus; in de spelroute begint hoofdstuk 02 direct na level 3. | Een speelse finale, of bewust weglaten. |
 
@@ -17,7 +17,8 @@
 |---|---|---|
 | Hoofdstuk 00–01 | ✅ Spel (opening, levels 1–3, extra levels 4–6) en whitepaper-modus als verdieping | — |
 | Hoofdstuk 02 | ✅ Genesis Tycoon, 3 januari – 5 oktober 2009 | — |
-| Hoofdstukken 03–09 | Framework met metadata; vergrendeld; geen inhoud | Afhankelijk van het tycoonbesluit |
+| Hoofdstuk 03 | ✅ Tijdperk 1 · Wapenwedloop speelbaar; aha-momenten en los startpunt volgen (sprint 3 stap 4–5) | Sprint 3 |
+| Hoofdstukken 04–09 | Framework met metadata; vergrendeld; worden tijdperk 2–5 | Sprint 4–7 |
 | Sandbox | Zichtbaar als "soon", route toont "Coming soon" | Fase 7 |
 | Knowledge Base | Zichtbaar als "soon"; "Verder lezen" opent nu de externe primaire bron | Later |
 | Achievements (FO §1.6, §1.8) | Niet aanwezig | Later |

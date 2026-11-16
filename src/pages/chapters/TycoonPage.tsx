@@ -287,15 +287,19 @@ export function TycoonPage() {
             <p className="mt-4 font-mono text-[12px] text-fg-2">Snelle check: {quizScore} van 3 goed</p>
             <div className="mt-8 flex flex-col items-center gap-3">
               {won ? (
-                <Button size="lg" onClick={() => navigate('/control-room')} icon={<ArrowRight size={15} />}>
-                  Naar de Control Room
+                <Button size="lg" onClick={() => navigate('/chapter/03/play')} icon={<ArrowRight size={15} />}>
+                  Verder: de wapenwedloop
                 </Button>
               ) : (
                 <Button size="lg" onClick={() => window.location.reload()} icon={<RotateCcw size={15} />}>
                   Opnieuw
                 </Button>
               )}
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-fg-3">Hoofdstuk 03 volgt</span>
+              {won && (
+                <Link to="/control-room" className="font-mono text-[11px] text-fg-3 hover:text-btc">
+                  of naar de Control Room
+                </Link>
+              )}
             </div>
           </Overlay>
         )}
