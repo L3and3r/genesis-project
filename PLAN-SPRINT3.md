@@ -1,6 +1,6 @@
 # Sprint 3 — Tijdperk 1 · Wapenwedloop (2010–2012)
 
-Status: **stap 1–3 klaar (engine, balans, scherm). Volgende: stap 4 (aha-momenten).** Besluiten 16 november 2026: speler wordt node runner na Satoshi's vertrek · koers alleen bij mijlpalen · elk tijdperk los te starten.
+Status: **stap 1–4 klaar (engine, balans, scherm, aha-momenten). Volgende: stap 5 (startpunt per tijdperk).** Besluiten 16 november 2026: speler wordt node runner na Satoshi's vertrek · koers alleen bij mijlpalen · elk tijdperk los te starten.
 Eis van Leander: **het spel moet echt uitdagend zijn en je grijpen.**
 
 ## Wat "uitdagend" hier betekent (gemeten)
@@ -83,7 +83,7 @@ Mallory huurt rekenkracht en probeert een exchange te beroven met een dubbele be
 1. ✅ Ontwerp vastleggen (dit document)
 2. ✅ Engine (`src/game/era1/`) + 14 tests op historische ijkpunten en regels + 6 balanstests → **stop: balansresultaten laten zien**
 3. ✅ Scherm op `/chapter/03/play`: de ring, jouw stand, het netwerk, acties met sneltoetsen, berichten, crisis met aftelklok, intro en eindstand
-4. Aha-momenten en Satoshi-moment
+4. ✅ Aha-momenten en Satoshi-moment (zie hieronder)
 5. Startpunt per tijdperk; koppeling met hoofdstuk 02 en hoofdstukoverzicht
 6. Tests, mobiel, documentatie, demo
 
@@ -115,3 +115,19 @@ Mallory huurt rekenkracht en probeert een exchange te beroven met een dubbele be
 **Sneltoetsen:** spatie pauze, 1–3 snelheid, C/G/P kopen, V verkopen, U aan/uit, T vertellen, W waarschuwen, E eigen pool.
 
 **Tests:** 3 end-to-end-tests (intro → Pizza Day → crisis met sneltoets → GPU → Satoshi's vertrek; Mallory-bericht; mobiel zonder horizontaal scrollen). Volledige set: 133 unit, 70 end-to-end.
+
+## Stap 4 — aha-momenten (16 november 2026)
+Elk moment komt binnen als bericht van **"zo werkt het"**. Het zet de klok stil en laat één begrip zien, met de getallen uit jouw eigen spel. De kaarten veranderen niets aan het spel: geen effect op de stand, en ze gebruiken een eigen toeval, zodat de balans gelijk blijft (getest).
+
+| Moment | Wanneer | Wat je ziet |
+|---|---|---|
+| **Soft fork** | direct na "Gered" bij de overflow-crisis | Geneste vakken: wat een nieuwe node accepteert ligt binnen wat een oude node accepteert. Hoeveel blokken op de foute keten verdwenen. |
+| **Rode koningin** | ≥ 45 dagen na je eerste GPU, zodra de difficulty ×2 is (uiterlijk na 150 dagen) | Wat dezelfde GPU toen en nu per dag oplevert, de groei van het netwerk, je aandeel. "Wie wil aanvallen, moet nu N× zoveel huren." |
+| **Solo of samen** | direct na het bericht over de eerste pool | 60 dagen solo (steekproef: staafjes van 50 BTC) naast 60 dagen pool (elke dag een stukje), langste droge periode, en het addertje: grote pools groeien omdat ze groot zijn. |
+| **Halving** | blok 210.000 | Winst per dag per apparaat (CPU, GPU, FPGA) voor en na; wie verlies maakt stopt, en de difficulty zakt. Met de echte datum ernaast. |
+
+**Satoshi-moment:** het bericht van satoshi@vistomail.com toont nu wat je achterlaat (doorgestreept: Satoshi's BTC, het alarmbericht naar alle nodes, je naam als bedenker) en wat je houdt (één GPU en $1.500, je eigen node, je stem op het forum). Slot: "Niemand kan nu nog de regels veranderen, ook jij niet. Je kunt alleen anderen overtuigen. Precies zoals het bedoeld was."
+
+**Techniek:** `Card` kreeg het type `lesson`, en de engine een rij (`queue`) voor kaarten die na een andere komen (soft fork na "Gered", halving als er net een waarschuwing staat). Weergave in `pages/eras/era1/Lessons.tsx`.
+
+**Tests:** 5 nieuwe unit tests (alle vier de momenten in de goede volgorde, elk één keer; rode koningin, pools en halving rekenen kloppend; wegklikken laat stand en toeval ongemoeid) en 2 uitgebreide e2e-tests (soft fork en Satoshi in de bestaande doorloop; nieuw: solo of samen). Volledige set: 138 unit, 71 end-to-end.

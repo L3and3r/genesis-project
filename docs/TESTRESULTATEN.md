@@ -202,3 +202,15 @@ Handmatig bekeken op 1440 en 390 px: opening, titel, level 1, tycoon, Control Ro
 | Productie-build | 827 kB JS (258 kB gzip) |
 
 Gevonden en opgelost: twee berichten kort na elkaar stonden heel even allebei in beeld; het volgende bericht wacht nu tot het vorige weg is.
+
+## Sprint 3 stap 4 · aha-momenten (16 november 2026)
+| Controle | Resultaat |
+|---|---|
+| Lint + typecheck | ✅ 0 fouten |
+| Unit tests | ✅ 138 / 138 (nieuw: 5 voor de aha-momenten) |
+| End-to-end | ✅ 71 / 71 (nieuw: solo of samen; soft fork en Satoshi-moment in de doorloop) |
+| Console-errors | ✅ geen |
+| Productie-build | 839 kB JS (260 kB gzip) |
+
+Bekeken op 1440 en 390 px: alle vier de uitleg-berichten en het Satoshi-bericht, zonder horizontaal scrollen.
+Bijgestuurd na het kijken: op de rode koningin stonden difficulty (×54) en netwerkgroei (×15) naast elkaar; dat verwarde. Nu: netwerkgroei en jouw aandeel.

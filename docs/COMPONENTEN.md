@@ -154,3 +154,4 @@ Design token erbij: `--color-fault` (#ff5f52), alleen voor ongeldig of gebroken 
 | EventCard · Intro · End | `pages/eras/era1/Cards.tsx` | Berichten als mail, startscherm, eindstand of verlies |
 | Crisis | `pages/eras/era1/Crisis.tsx` | De overflow-race: twee ketens, aftelklok, acties |
 | Command | `pages/eras/era1/Command.tsx` | Actie als shellcommando met sneltoets en reden |
+| LessonBody | `pages/eras/era1/Lessons.tsx` | De vier aha-momenten (soft fork, rode koningin, solo of samen, halving) |

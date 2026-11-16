@@ -52,6 +52,12 @@ test.describe('Tijdperk 1 · Wapenwedloop', () => {
     await expect(saved.getByText(/74\.691/)).toBeVisible()
     await saved.getByRole('button', { name: 'Verder' }).click()
 
+    // aha: de reparatie was een soft fork
+    const fork = page.getByRole('dialog')
+    await expect(fork.locator('#msg-subject')).toContainText('soft fork')
+    await expect(fork.getByRole('img', { name: /nieuwe regels liggen binnen de oude/ })).toBeVisible()
+    await fork.getByRole('button', { name: 'Verder spelen' }).click()
+
     // GPU's komen beschikbaar
     const gpu = await playUntil(page, /videokaart/)
     await gpu.getByRole('button', { name: 'Verder' }).click()
@@ -59,8 +65,22 @@ test.describe('Tijdperk 1 · Wapenwedloop', () => {
 
     // Satoshi vertrekt: rolwissel
     const leave = await playUntil(page, /andere dingen/)
+    await expect(leave.getByText('wat je achterlaat')).toBeVisible()
+    await expect(leave.getByText('je eigen node')).toBeVisible()
     await leave.getByRole('button', { name: /Ga verder zonder Satoshi/ }).click()
     await expect(page.getByText('jij draait een node')).toBeVisible()
+  })
+
+  test('aha: solo of samen, met 60 dagen solo naast 60 dagen in een pool', async ({ page, consoleErrors }) => {
+    test.setTimeout(150_000)
+    void consoleErrors
+    await page.goto('/chapter/03/play')
+    await page.getByRole('button', { name: /Begin in januari 2010/ }).click()
+    await page.getByRole('button', { name: 'Zeer snel (3)' }).click()
+    const pools = await playUntil(page, /Solo of samen/, 1500)
+    await expect(pools.getByText(/60 dagen solo/)).toBeVisible()
+    await expect(pools.getByText(/60 dagen in een pool/)).toBeVisible()
+    await expect(pools.getByText(/Het addertje/)).toBeVisible()
   })
 
   test('Mallory: kansen per aantal bevestigingen, gelabeld als wat als', async ({ page, consoleErrors }) => {

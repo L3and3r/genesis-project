@@ -51,8 +51,59 @@ export type Card =
   | { type: 'history'; id: HistoryId }
   | { type: 'mallory'; n: 1 | 2; q: number }
   | { type: 'outcome'; title: string; text: string; tone: 'btc' | 'fault' }
+  | { type: 'lesson'; lesson: Lesson }
   /** Waarschuwing: één partij nadert de helft (of is erover en de klok loopt). Het spel wacht tot je het gezien hebt. */
   | { type: 'danger'; name: string; share: number; clock: boolean }
+/** Aha-momenten: het spel staat stil en laat één begrip zien. Geen effect op het spel. */
+export type Lesson =
+  | {
+      /** Rode koningin: je eerste GPU loonde even, daarna deed iedereen het */
+      id: 'redqueen'
+      days: number
+      shareThen: number
+      shareNow: number
+      diffThen: number
+      diffNow: number
+      /** Verwachte BTC per dag, toen en nu */
+      btcDayThen: number
+      btcDayNow: number
+      /** Totale rekenkracht van het netwerk (GH/s), toen en nu */
+      ghsThen: number
+      ghsNow: number
+    }
+  | {
+      /** Solo is gokken, een pool betaalt elke dag een beetje */
+      id: 'pools'
+      /** Blokken per dag die je solo vond, 60 dagen lang (steekproef) */
+      solo: number[]
+      /** Verwacht aantal dagen per blok als je solo mint */
+      daysPerBlock: number
+      /** BTC per dag in een pool (na 2% kosten) */
+      poolPerDay: number
+    }
+  | {
+      /** De reparatie van de overflow-bug was een soft fork */
+      id: 'softfork'
+      hours: number
+      /** Blokken op de foute keten die verdwenen */
+      lostBlocks: number
+    }
+  | {
+      /** Blok 210.000: de beloning halveert */
+      id: 'halving'
+      /** Dollar per dag per apparaat: opbrengst min stroom, voor en na */
+      rows: { id: HardwareId; before: number; after: number }[]
+      btcDayBefore: number
+      btcDayAfter: number
+    }
+/** Jouw eerste GPU: stand op het moment dat hij ging draaien (voor de rode koningin) */
+export interface FirstGpu {
+  t: number
+  share: number
+  difficulty: number
+  ghs: number
+}
+
 export interface Crisis {
   /** Uren sinds blok 74.638 */
   hours: number
@@ -106,6 +157,9 @@ export interface State {
   warnReadyAt: number
   // gebeurtenissen
   card: Card | null
+  /** Kaarten die na de huidige komen (bijv. een uitleg na een gevolg) */
+  queue: Card[]
+  firstGpu: FirstGpu | null
   seen: string[]
   crisis: Crisis | null
   growthPenaltyUntil: number
@@ -242,6 +296,8 @@ export function initialState(seed = 2010): State {
     tellReadyAt: 0,
     warnReadyAt: 0,
     card: null,
+    queue: [],
+    firstGpu: null,
     seen: [],
     crisis: null,
     growthPenaltyUntil: 0,
@@ -301,6 +357,13 @@ export type Input =
   | { type: 'dismiss' }
 
 export function step(s: State, e: Input): State {
+  const n = stepInner(s, e)
+  // een volgende kaart in de rij komt pas als de vorige weg is
+  if (n.status === 'playing' && !n.card && n.queue.length) return { ...n, card: n.queue[0], queue: n.queue.slice(1) }
+  return n
+}
+
+function stepInner(s: State, e: Input): State {
   if (s.status === 'won' || s.status === 'lost') return s
   switch (e.type) {
     case 'start':
@@ -386,6 +449,8 @@ function dismiss(s: State): State {
   if (c.type === 'danger') return { ...n, speed: n.speed }
   if (c.type !== 'history') return n
   switch (c.id) {
+    case 'pools':
+      return { ...n, card: { type: 'lesson', lesson: poolsLesson(n) } }
     case 'slashdot':
       n = { ...n, users: n.users + 600 + n.users * 0.5 }
       break
@@ -395,6 +460,8 @@ function dismiss(s: State): State {
     case 'satoshi': {
       // Satoshi's munten blijven liggen. Jij gaat verder als iemand die een node draait.
       n = { ...n, role: 'node', btc: 0, hw: { cpu: 0, gpu: 1, fpga: 0 }, mode: 'solo', dollars: 1_500, reputation: Math.max(1, n.reputation * 0.3), on: true }
+      // de rode koningin meet vanaf je nieuwe GPU, als je hem nog niet gezien had
+      if (!n.seen.includes('redqueen')) n = { ...n, firstGpu: null }
       n = log(n, 'Je laat Satoshi’s munten liggen. Vanaf nu draai je een node, net als iedereen.', 'btc')
       break
     }
@@ -490,6 +557,7 @@ function crisisTick(s: State): State {
     const at = 74_637 + Math.ceil(good)
     n = { ...n, crisis: null, trust: Math.min(1, n.trust + 0.05), reputation: Math.min(10, n.reputation + 1) }
     n = { ...n, card: { type: 'outcome', title: `Gered na ${Math.round(hours)} uur.`, text: `De goede keten haalt de foute in bij blok ${at.toLocaleString('nl-NL')}. In het echt: reparatie na ~5 uur, ingehaald bij blok 74.691 na ~15 uur.`, tone: 'btc' } }
+    n = { ...n, seen: [...n.seen, 'softfork'], queue: [...n.queue, { type: 'lesson', lesson: { id: 'softfork', hours, lostBlocks: Math.max(1, Math.floor(bad)) } }] }
     return log(n, 'De 184 miljard BTC bestaan niet meer', 'btc')
   }
   if (hours >= CRISIS_LIMIT_HOURS) return lose({ ...n, crisis: null }, 'overflow')
@@ -539,7 +607,11 @@ function tick(s: State): State {
   if (n.status !== 'playing') return n
 
   // halving en einde
-  if (n.halvingAt === null && n.height >= HALVING_HEIGHT) n = log({ ...n, halvingAt: n.t }, 'Blok 210.000: de beloning halveert naar 25 BTC', 'btc')
+  if (n.halvingAt === null && n.height >= HALVING_HEIGHT) {
+    n = log({ ...n, halvingAt: n.t, seen: [...n.seen, 'halving'] }, 'Blok 210.000: de beloning halveert naar 25 BTC', 'btc')
+    // de uitleg komt zodra er geen andere kaart in beeld is
+    n = { ...n, queue: [...n.queue, { type: 'lesson', lesson: halvingLesson(n) }] }
+  }
   if (n.halvingAt !== null && n.t >= n.halvingAt + ERA_END_AFTER_HALVING) return { ...n, status: 'won' }
 
   // grootste partij
@@ -552,6 +624,29 @@ function tick(s: State): State {
   // waarschuw ruim voordat het misgaat (hoogstens eens per 30 dagen)
   if (top.share > DANGER_SHARE && n.t - n.dangerShownAt > 30 * DAY) return { ...n, dangerShownAt: n.t, card: { type: 'danger', name: top.name, share: top.share, clock: false } }
   if (n.users < 60 && n.t > D(2010, 6, 1)) return lose(n, 'collapse')
+
+  // rode koningin: meet vanaf je eerste GPU, laat het zien zodra iedereen is bijgehaald
+  if (!n.firstGpu && n.hw.gpu > 0 && n.on && !n.seen.includes('redqueen')) n = { ...n, firstGpu: { t: n.t, share: myGhs(n) / Math.max(1e-9, totalGhs(n)), difficulty: n.difficulty, ghs: totalGhs(n) } }
+  const fg = n.firstGpu
+  if (fg && !n.seen.includes('redqueen') && n.t >= fg.t + 45 * DAY && (n.difficulty >= fg.difficulty * 2 || n.t >= fg.t + 150 * DAY)) {
+    const share = myGhs(n) / Math.max(1e-9, totalGhs(n))
+    // vergelijk dezelfde hardware: wat jouw eerste GPU toen opleverde en wat hij nu oplevert
+    const gpuShareNow = HARDWARE.gpu.ghs / Math.max(1e-9, totalGhs(n))
+    const gpuShareThen = Math.min(1, HARDWARE.gpu.ghs / Math.max(1e-9, fg.ghs))
+    const lesson: Lesson = {
+      id: 'redqueen',
+      days: Math.round((n.t - fg.t) / DAY),
+      shareThen: fg.share,
+      shareNow: share,
+      diffThen: fg.difficulty,
+      diffNow: n.difficulty,
+      btcDayThen: 144 * (blockSubsidySats(n.height) / SAT) * gpuShareThen,
+      btcDayNow: 144 * (blockSubsidySats(n.height) / SAT) * gpuShareNow,
+      ghsThen: fg.ghs,
+      ghsNow: totalGhs(n),
+    }
+    return { ...n, seen: [...n.seen, 'redqueen'], card: { type: 'lesson', lesson } }
+  }
 
   // historische momenten
   const due = [...HISTORY].sort((a, b) => a.at - b.at).find((h) => n.t >= h.at && !n.seen.includes(h.id))
@@ -644,6 +739,51 @@ function mine(s: State, dt: number): State {
   n = { ...n, btc: n.btc + earned, found: n.found + mineCount }
   if (mineCount > 0) n = log(n, mineCount === 1 ? 'Jij vond een blok: +50 BTC' : `Jij vond ${mineCount} blokken`, 'btc')
   return n
+}
+
+/** Eigen toeval voor uitleg-steekproeven: raakt de seed van het spel niet, zodat de balans gelijk blijft. */
+function sampler(seed: number) {
+  let a = seed ^ 0x5bd1e995
+  return () => {
+    a = (a + 0x6d2b79f5) | 0
+    let r = Math.imul(a ^ (a >>> 15), 1 | a)
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/** Solo tegenover pool, met jouw rekenkracht van dit moment (of één GPU als je niets draait). */
+export function poolsLesson(s: State): Lesson {
+  const mine = myGhs(s) > 0 ? myGhs(s) : HARDWARE.gpu.ghs
+  const share = mine / Math.max(1e-9, totalGhs(s) + (myGhs(s) > 0 ? 0 : mine))
+  const perDay = 144 * share
+  const r = sampler(s.seed)
+  const solo = Array.from({ length: 60 }, () => {
+    // Poisson-steekproef per dag
+    const L = Math.exp(-perDay)
+    let k = 0
+    let p = 1
+    for (;;) {
+      p *= r()
+      if (p <= L) return k
+      k++
+    }
+  })
+  const reward = blockSubsidySats(s.height) / SAT
+  return { id: 'pools', solo, daysPerBlock: 1 / Math.max(1e-9, perDay), poolPerDay: perDay * reward * 0.98 }
+}
+
+/** Wat de halving doet met de opbrengst per apparaat (dollar per dag, opbrengst min stroom). */
+export function halvingLesson(s: State): Lesson {
+  // na de halving is subsidy() al 25 BTC: reken terug naar ervoor
+  const after = revenuePerGhDay(s)
+  const before = after * 2
+  const rows = (['cpu', 'gpu', 'fpga'] as const).map((id) => {
+    const h = HARDWARE[id]
+    return { id, before: h.ghs * before - dollarsPerDay(h), after: h.ghs * after - dollarsPerDay(h) }
+  })
+  const share = myGhs(s) / Math.max(1e-9, totalGhs(s))
+  return { id: 'halving', rows, btcDayBefore: 144 * 50 * share, btcDayAfter: 144 * 25 * share }
 }
 
 /** Difficulty-regel van Bitcoin, met minimum 1. */

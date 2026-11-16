@@ -18,6 +18,8 @@ import {
 import { HISTORY, REAL_HALVING_DATE } from '@/game/era1/history'
 import { cn } from '@/utils/cn'
 import { btc, dateOf, int, usd } from './format'
+import { LESSON_SUBJECT } from './lessonSubjects'
+import { LessonBody } from './Lessons'
 
 type Dispatch = (i: Input) => void
 
@@ -86,11 +88,29 @@ export function EventCard({ s, card, dispatch }: { s: State; card: Card; dispatc
         <Message from="satoshi@vistomail.com" date={h.date} subject="Ik ga verder met andere dingen" tone="btc">
           <Body>
             <p>{h.text}</p>
-            <p className="text-fg">
-              Jij laat Satoshi’s munten liggen ({btc(s.btc)} BTC). Je begint opnieuw als iemand die een node draait: één GPU en $1.500 spaargeld.
-            </p>
-            <p>Niemand kan nu nog de regels veranderen. Ook jij niet. Je kunt alleen anderen overtuigen.</p>
+            <p className="text-fg">Satoshi vertrekt. Jij blijft, als een van de vele mensen die een node draaien.</p>
           </Body>
+          <div className="mt-6 grid gap-4 font-mono text-[12.5px] sm:grid-cols-2">
+            <div>
+              <p className="text-fault">wat je achterlaat</p>
+              <ul className="mt-2 space-y-1.5 text-fg-2">
+                <li className="line-through decoration-fault/70">Satoshi’s {btc(s.btc)} BTC</li>
+                <li className="line-through decoration-fault/70">het alarmbericht naar alle nodes</li>
+                <li className="line-through decoration-fault/70">je naam als bedenker</li>
+              </ul>
+            </div>
+            <div>
+              <p className="text-btc">wat je houdt</p>
+              <ul className="mt-2 space-y-1.5 text-fg">
+                <li>één GPU en $1.500</li>
+                <li>je eigen node</li>
+                <li>je stem op het forum</li>
+              </ul>
+            </div>
+          </div>
+          <p className="mt-6 text-[15px] leading-relaxed text-fg-2">
+            Niemand kan nu nog de regels veranderen, ook jij niet. Je kunt alleen anderen overtuigen. <span className="text-fg">Precies zoals het bedoeld was.</span>
+          </p>
           <Actions>
             <Button onClick={() => dispatch({ type: 'dismiss' })}>Ga verder zonder Satoshi</Button>
           </Actions>
@@ -158,6 +178,15 @@ export function EventCard({ s, card, dispatch }: { s: State; card: Card; dispatc
         </Body>
         <Actions>
           <Button onClick={() => dispatch({ type: 'dismiss' })}>Begrepen</Button>
+        </Actions>
+      </Message>
+    )
+  if (card.type === 'lesson')
+    return (
+      <Message from="zo werkt het" date={when} subject={LESSON_SUBJECT[card.lesson.id]} tone="btc">
+        <LessonBody lesson={card.lesson} />
+        <Actions>
+          <Button onClick={() => dispatch({ type: 'dismiss' })}>Verder spelen</Button>
         </Actions>
       </Message>
     )

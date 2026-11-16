@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { attackerSuccessProbability } from '@/simulation/governance/attack'
-import { playOut } from './bots'
+import { BOTS, playOut } from './bots'
 import {
   CRISIS_LIMIT_HOURS,
   INTERVAL,
@@ -13,6 +13,7 @@ import {
   retarget,
   step,
   type CrisisAction,
+  type Lesson,
   type State,
 } from './engine'
 import { D, DAY, HALVING_HEIGHT, HISTORY, PRICES, START_DIFFICULTY, START_HEIGHT, priceAt } from './history'
@@ -158,5 +159,67 @@ describe('tijdperk 1 · deterministisch', () => {
     expect(a.btc).toBe(b.btc)
     expect(a.height).toBe(b.height)
     expect(rating(a)).toEqual(rating(b))
+  })
+})
+
+describe('tijdperk 1 · aha-momenten', () => {
+  /** Speel met de slimme strategie en noteer elke uitleg die langskomt */
+  function lessons(seed: number) {
+    const seen: Lesson[] = []
+    let s = step({ ...initialState(seed), speed: 3 }, { type: 'start' })
+    let afterOutcome: string | null = null
+    for (let i = 0; i < 20_000 && s.status === 'playing'; i++) {
+      if (s.card?.type === 'lesson') {
+        seen.push(s.card.lesson)
+        if (s.card.lesson.id === 'softfork') expect(afterOutcome).toMatch(/^Gered/)
+      }
+      afterOutcome = s.card?.type === 'outcome' ? s.card.title : s.card ? null : afterOutcome
+      for (const input of BOTS.smart(s)) s = step(s, input)
+      s = step(s, { type: 'tick' })
+    }
+    return { seen, s }
+  }
+
+  it('toont alle vier de momenten, elk één keer, in de volgorde van de geschiedenis', () => {
+    const { seen, s } = lessons(3)
+    expect(s.status).toBe('won')
+    expect(seen.map((l) => l.id)).toEqual(['softfork', 'redqueen', 'pools', 'halving'])
+  })
+
+  it('rode koningin: dezelfde GPU levert later veel minder op, het netwerk is sterker', () => {
+    const l = lessons(3).seen.find((x) => x.id === 'redqueen')!
+    if (l.id !== 'redqueen') throw new Error()
+    expect(l.days).toBeGreaterThanOrEqual(45)
+    expect(l.btcDayNow).toBeLessThan(l.btcDayThen / 2)
+    expect(l.ghsNow).toBeGreaterThan(l.ghsThen * 2)
+  })
+
+  it('pools: 60 dagen solo als steekproef, met hetzelfde gemiddelde als de pool (min 2% kosten)', () => {
+    const l = lessons(3).seen.find((x) => x.id === 'pools')!
+    if (l.id !== 'pools') throw new Error()
+    expect(l.solo).toHaveLength(60)
+    expect(l.poolPerDay).toBeCloseTo((50 * 0.98) / l.daysPerBlock, 6)
+  })
+
+  it('halving: na blok 210.000 levert dezelfde hardware de helft op', () => {
+    const l = lessons(3).seen.find((x) => x.id === 'halving')!
+    if (l.id !== 'halving') throw new Error()
+    for (const r of l.rows) expect(r.after).toBeLessThan(r.before)
+    expect(l.btcDayAfter).toBeCloseTo(l.btcDayBefore / 2, 9)
+  })
+
+  it('de uitleg verandert niets aan het spel: wegklikken laat stand en toeval ongemoeid', () => {
+    let s = step({ ...initialState(5), speed: 3 }, { type: 'start' })
+    let checked = 0
+    for (let i = 0; i < 20_000 && s.status === 'playing'; i++) {
+      if (s.card?.type === 'lesson') {
+        const n = step(s, { type: 'dismiss' })
+        expect([n.seed, n.t, n.height, n.btc, n.dollars, n.users]).toEqual([s.seed, s.t, s.height, s.btc, s.dollars, s.users])
+        checked++
+      }
+      for (const input of BOTS.smart(s)) s = step(s, input)
+      s = step(s, { type: 'tick' })
+    }
+    expect(checked).toBe(4)
   })
 })
