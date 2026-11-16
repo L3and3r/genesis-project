@@ -3,6 +3,7 @@ import { ArrowRight, RotateCcw } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button, PgpBlock } from '@/components/ui'
+import { BitcoinB } from '@/components/ui/BitcoinLogo'
 import { Actor } from '@/game/Actor'
 import { Coin } from '@/game/Coin'
 import { Draggable, DropZone } from '@/game/dnd'
@@ -143,9 +144,9 @@ export function OpeningPage() {
                     initial={{ opacity: 0, y: 40, filter: 'blur(14px)' }}
                     animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                     transition={{ delay: 0.15 + i * 0.06, duration: 1.0, ease: EASE }}
-                    className={cn(i === 0 && 'text-btc')}
+                    className={cn(i === 0 && 'relative mr-[0.06em] w-[0.756em] text-btc')}
                   >
-                    {l}
+                    {i === 0 ? <BitcoinB className="absolute left-0 top-[-0.078em] h-[0.965em] w-auto" /> : l}
                   </motion.span>
                 ))}
               </span>
