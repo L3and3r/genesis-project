@@ -1,65 +1,94 @@
+import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 
-const win = (page: import('@playwright/test').Page, name: string) => page.getByRole('navigation', { name: 'Vensters' }).getByRole('button', { name: new RegExp(`^${name}`) }).click()
+const win = (page: Page, name: string) => page.getByRole('navigation', { name: 'Vensters' }).getByRole('button', { name: new RegExp(`^${name}`) }).click()
+const person = (page: Page, name: string) => page.getByRole('listitem').filter({ hasText: name })
+/** Klik zodra je handen vrij zijn (de knop is uit zolang je ergens mee bezig bent) */
+async function clickWhenFree(page: Page, locator: ReturnType<Page['getByRole']>) {
+  await expect(locator).toBeEnabled({ timeout: 30_000 })
+  await locator.click()
+}
+async function sitDown(page: Page) {
+  await page.goto('/proef/overflow')
+  await page.getByRole('button', { name: /Ga zitten/ }).click()
+  await page.getByRole('button', { name: 'Snel (2)' }).click()
+}
 
 test.describe('Proef · de overflow-nacht', () => {
-  test('zelf de fout vinden, de regel schrijven en testen, 0.3.10 bouwen en mensen overtuigen', async ({ page, consoleErrors }) => {
+  test('de nette weg: fout vinden, testen, bouwen, mensen overtuigen, en betalen als snelle weg', async ({ page, consoleErrors }) => {
     test.setTimeout(240_000)
     void consoleErrors
-    await page.goto('/proef/overflow')
-    await page.getByRole('button', { name: /Ga zitten/ }).click()
-    await page.getByRole('button', { name: 'Snel (2)' }).click()
-
-    // de draad om 18:08 verschijnt als ongelezen op het forum
+    await sitDown(page)
     await expect(page.getByRole('navigation', { name: 'Vensters' }).getByRole('button', { name: /^forum/ })).toContainText('1')
 
-    // zelf het werk doen: het blok openen en optellen zoals de node
+    // zelf het werk doen: het blok openen en narekenen (kost jouw tijd)
     await win(page, 'node')
     await page.getByRole('button', { name: /open blok/ }).click()
     await page.getByRole('button', { name: /3\. transactie/ }).click()
-    await page.getByRole('button', { name: /Tel op zoals je node/ }).click()
+    await page.getByRole('button', { name: /Reken het na/ }).click()
     await expect(page.getByText('−0,00997538', { exact: true })).toBeVisible()
+    await expect(page.getByRole('status').filter({ hasText: /bezig: narekenen/ })).toBeVisible()
 
-    // de verkeerde regel faalt, de juiste slaagt
+    // de verkeerde regel faalt in de tests, de juiste slaagt
     await win(page, 'code')
     await page.getByRole('button', { name: 'Grens op de som' }).click()
-    await page.getByRole('button', { name: 'Draai tests' }).click()
+    await clickWhenFree(page, page.getByRole('button', { name: 'Draai tests' }))
     await expect(page.getByText(/al overgelopen/)).toBeVisible({ timeout: 15_000 })
     await page.getByRole('button', { name: 'Grens op de som' }).click()
     await page.getByRole('button', { name: 'Grens per output' }).click()
-    await page.getByRole('button', { name: 'Draai tests' }).click()
-    await expect(page.getByRole('button', { name: /Bouw 0\.3\.10/ })).toBeEnabled({ timeout: 15_000 })
+    await clickWhenFree(page, page.getByRole('button', { name: 'Draai tests' }))
+    await expect(page.getByText('○')).toHaveCount(0, { timeout: 15_000 })
     await page.getByRole('button', { name: /Bouw 0\.3\.10/ }).click()
-    await expect(page.getByText(/0\.3\.10 staat online/)).toBeVisible({ timeout: 20_000 })
 
-    // overtuigen: verkeerd argument geeft een hint, het juiste werkt
+    // tijdens het bouwen heb je je handen vrij: waarschuw de exchange
     await win(page, 'mensen')
-    const vrijgeld = page.getByRole('listitem').filter({ hasText: 'vrijgeld' })
-    await vrijgeld.getByRole('button', { name: 'Je verliest je beloning' }).click()
-    await expect(vrijgeld.getByText(/Het gaat hier om de belofte/)).toBeVisible()
-    await page.getByRole('listitem').filter({ hasText: 'sjoerd_mint' }).getByRole('button', { name: /Kijk zelf/ }).click()
-    await page.getByRole('listitem').filter({ hasText: 'koelkast' }).getByRole('button', { name: 'Je verliest je beloning' }).click()
-    await expect(page.getByText(/mail verstuurd/)).toBeVisible()
-    await page.getByRole('listitem').filter({ hasText: 'Bitwissel' }).getByRole('button', { name: 'Stop de stortingen' }).click()
+    await clickWhenFree(page, person(page, 'Bitwissel').getByRole('button', { name: 'Stop de stortingen' }))
+    await expect(person(page, 'Bitwissel').getByText('stortingen staan stil', { exact: true })).toBeVisible()
 
-    // het forum en het alarm voor de losse miners
+    // overtuigen: het verkeerde argument geeft een hint
+    await clickWhenFree(page, person(page, 'vrijgeld').getByRole('button', { name: 'Je verliest je beloning' }))
+    await expect(person(page, 'vrijgeld').getByText(/Het gaat hier om de belofte/)).toBeVisible()
+    await clickWhenFree(page, person(page, 'sjoerd_mint').getByRole('button', { name: /Kijk zelf/ }))
+    await expect(person(page, 'sjoerd_mint').getByText(/installeert|draait/)).toBeVisible()
+
+    // de snelle weg: koelkast wakker bellen en betalen
+    await clickWhenFree(page, page.getByRole('button', { name: /bel hem wakker/ }))
+    await clickWhenFree(page, page.getByRole('button', { name: /Betaal 600 BTC/ }))
+
     await win(page, 'forum')
     await page.getByRole('button', { name: /Kijk zelf/ }).click()
-    await page.getByRole('button', { name: 'Plaats' }).click()
-    await win(page, 'node')
-    await page.getByRole('button', { name: 'Verstuur alarm' }).click()
+    await clickWhenFree(page, page.getByRole('button', { name: 'Plaats' }))
+    await clickWhenFree(page, page.getByRole('button', { name: 'Mail de lijst' }))
 
-    // spelen tot het einde; vrijgeld opnieuw proberen zodra het weer mag
+    // het betalen komt uit op het forum
+    await expect(page.getByText(/wie betaalt, beslist/)).toBeVisible({ timeout: 30_000 })
+
     await win(page, 'mensen')
     const end = page.getByRole('dialog')
-    for (let i = 0; i < 1500 && !(await end.count()); i++) {
-      const b = vrijgeld.getByRole('button', { name: '21 miljoen is de belofte' })
-      if (await b.count()) await b.click({ timeout: 1000 }).catch(() => {})
-      await page.waitForTimeout(100)
-    }
-    await expect(end.getByRole('heading', { name: /Gered/ })).toBeVisible()
-    await expect(end.getByText('jouw nacht')).toBeVisible()
-    await expect(end.getByText(/bij blok 74\.691/)).toBeVisible()
+    const belofte = person(page, 'vrijgeld').getByRole('button', { name: '21 miljoen is de belofte' })
+    await expect(async () => {
+      if ((await belofte.count()) && (await belofte.isEnabled())) await belofte.click({ timeout: 1000 }).catch(() => {})
+      expect(await end.count()).toBe(1)
+    }).toPass({ timeout: 150_000, intervals: [300] })
+    await expect(end.getByRole('heading', { name: 'Gered. Maar je hebt ervoor betaald.' })).toBeVisible()
+    await expect(end.getByText(/Je betaalde een miner 600 BTC/)).toBeVisible()
+    await expect(end.getByText(/versie 0\.3\.11/)).toBeVisible()
+  })
+
+  test('je mag ook het verkeerde uitbrengen: een ongeteste versie die niets tegenhoudt, wordt teruggetrokken', async ({ page, consoleErrors }) => {
+    test.setTimeout(120_000)
+    void consoleErrors
+    await sitDown(page)
+    await win(page, 'code')
+    await page.getByRole('button', { name: 'Grens op de som' }).click()
+    await expect(page.getByText(/Niet getest\. Uitbrengen mag/)).toBeVisible()
+    await page.getByRole('button', { name: /Bouw 0\.3\.10/ }).click()
+    await expect(page.getByText(/0\.3\.10 staat online/)).toBeVisible({ timeout: 20_000 })
+    // 40 minuten later merkt iemand het: de volgende versie heet 0.3.10.1
+    await expect(page.getByRole('button', { name: 'Bouw 0.3.10.1' })).toBeVisible({ timeout: 30_000 })
+    await win(page, 'chat')
+    await expect(page.getByText(/deze versie verandert niets/)).toBeVisible()
+    await expect(page.getByText('75%')).toBeVisible() // vertrouwen in jou
   })
 
   test('past op een telefoon, met de vensters onderin @mobile', async ({ page, consoleErrors }) => {

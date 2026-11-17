@@ -11,7 +11,7 @@ async function playUntil(page: Page, subject: RegExp, max = 600) {
         await dialog.getByRole('button', { name: /Naar de crisis/ }).click()
         await page.getByRole('button', { name: /Schrijf de reparatie/ }).click()
         await expect(page.getByRole('button', { name: /Post op het forum/ })).toBeEnabled({ timeout: 15_000 })
-        for (const name of [/Post op het forum/, /Mail de mailinglijst/, /Spreek de grootste miners aan/, /alarmbericht/]) await page.getByRole('button', { name }).click()
+        for (const name of [/Post op het forum/, /Mail de mailinglijst/, /Spreek de grootste miners aan/, /bitcoin\.org/]) await page.getByRole('button', { name }).click()
       } else if (/Ik huur/.test(subj)) await dialog.getByRole('button', { name: /6 bevestigingen/ }).click()
       else if (/Eén pool nadert/.test(subj)) await dialog.getByRole('button', { name: /Deel de oproep/ }).click()
       else await dialog.getByRole('button').first().click()
@@ -47,7 +47,7 @@ test.describe('Tijdperk 1 · Wapenwedloop', () => {
     await page.keyboard.press('r') // sneltoets: schrijf de reparatie
     await expect(page.getByText(/klaar over|klaar: versie/)).toBeVisible()
     await expect(page.getByRole('button', { name: /Post op het forum/ })).toBeEnabled({ timeout: 15_000 })
-    for (const name of [/Post op het forum/, /Mail de mailinglijst/, /Spreek de grootste miners aan/, /alarmbericht/]) await page.getByRole('button', { name }).click()
+    for (const name of [/Post op het forum/, /Mail de mailinglijst/, /Spreek de grootste miners aan/, /bitcoin\.org/]) await page.getByRole('button', { name }).click()
     const saved = await playUntil(page, /Gered na/)
     await expect(saved.getByText(/74\.691/)).toBeVisible()
     await saved.getByRole('button', { name: 'Verder' }).click()

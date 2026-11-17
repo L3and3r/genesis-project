@@ -125,7 +125,7 @@ describe('tijdperk 1 · Satoshi vertrekt', () => {
     expect(s.btc).toBe(0)
     expect(s.hw.gpu).toBe(1)
   })
-  it('heeft na het vertrek geen alarmbericht meer', () => {
+  it('kan na het vertrek de officiële site niet meer gebruiken', () => {
     const s: State = { ...playing(), role: 'node', crisis: { hours: 5, fixReadyAt: 0, upgraded: 0, good: 0, bad: 0, used: ['fix'] } }
     const step0 = step(s, { type: 'crisis', action: 'alert' })
     expect(step0.crisis!.used).not.toContain('alert')

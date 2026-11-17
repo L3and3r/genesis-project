@@ -6,13 +6,18 @@ import {
   BAD_BLOCK,
   BAD_OUTPUT_SATS,
   BUILD_MIN,
+  COST,
   INPUT_SATS,
+  PAY_BTC,
   PEOPLE,
   TESTS,
-  TEST_MIN,
   addInt64,
   clock,
+  currentVersion,
   isAwake,
+  isBusy,
+  nextVersion,
+  ruleIsEmpty,
   testsGreen,
   upgraded,
   type Arg,
@@ -98,27 +103,46 @@ function ArgPicker({ args, onPick, picked, disabled }: { args: Arg[]; onPick: (a
   )
 }
 
+/** Waarom je nu niets nieuws kunt beginnen (of null) */
+const busyWhy = (s: State) => (isBusy(s) ? `Je bent bezig: ${s.busy!.label} tot ${clock(s.busy!.until).slice(3)}` : null)
+
+function Busy({ s }: { s: State }) {
+  const why = busyWhy(s)
+  return why ? <p className="font-mono text-[12px] text-btc">{why}</p> : null
+}
+
 export function ForumWindow({ s, dispatch }: Props) {
   const [picked, setPicked] = useState<Arg[]>([])
   const toggle = (a: Arg) => setPicked((p) => (p.includes(a) ? p.filter((x) => x !== a) : [...p, a].slice(-2)))
+  const busy = isBusy(s)
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <Feed s={s} ch="forum" title="forum · Technical Discussion" empty="Niets nieuws op het forum." />
       <section aria-label="Schrijf een bericht" className="border border-line p-4">
-        <h2 className="font-mono text-[12px] text-fg-2">nieuw bericht aan iedereen · kies hoogstens twee argumenten</h2>
+        <h2 className="font-mono text-[12px] text-fg-2">forumbericht aan iedereen · hoogstens twee argumenten · kost {COST.forum} minuten</h2>
         {s.forumPost ? (
-          <p className="mt-2 font-mono text-[12px] text-fg-3">Geplaatst om {clock(s.forumPost.at)}. Losse miners lezen het en upgraden langzaam.</p>
+          <p className="mt-2 font-mono text-[12px] text-fg-3">Geplaatst om {clock(s.forumPost.at).slice(3)}. Losse miners lezen het en upgraden langzaam.</p>
         ) : s.released === null ? (
-          <p className="mt-2 font-mono text-[12px] text-fg-3">Eerst moet 0.3.10 er zijn: anders heb je niets om naar te upgraden.</p>
+          <p className="mt-2 font-mono text-[12px] text-fg-3">Er staat nog geen versie online om naar te upgraden.</p>
         ) : (
           <div className="mt-3 space-y-3">
             <ArgPicker args={['winst', 'principe', 'bewijs', 'zeker']} picked={picked} onPick={toggle} />
-            <Button disabled={picked.length === 0} onClick={() => dispatch({ type: 'forum', args: picked })}>
+            <Button disabled={picked.length === 0 || busy} onClick={() => dispatch({ type: 'forum', args: picked })}>
               Plaats
             </Button>
           </div>
         )}
       </section>
+      <section aria-label="Mailinglijst" className="border border-line p-4">
+        <h2 className="font-mono text-[12px] text-fg-2">waarschuwing naar de mailinglijst · kost {COST.list} minuten</h2>
+        <p className="mt-1 text-[13.5px] text-fg-2">Je kunt niet alle nodes bereiken. Alleen wie de lijst leest, ziet het.</p>
+        <div className="mt-3">
+          <Button disabled={s.released === null || s.listAt !== null || busy} onClick={() => dispatch({ type: 'list' })}>
+            {s.listAt !== null ? `Verstuurd om ${clock(s.listAt).slice(3)}` : 'Mail de lijst'}
+          </Button>
+        </div>
+      </section>
+      <Busy s={s} />
     </div>
   )
 }
@@ -129,7 +153,7 @@ export function NodeWindow({ s, dispatch }: Props) {
   const sum = addInt64(BAD_OUTPUT_SATS, BAD_OUTPUT_SATS)
   return (
     <div className="space-y-6">
-      <Title sub="bitcoin 0.3.9">node</Title>
+      <Title sub={`bitcoin ${s.released !== null ? currentVersion(s) : '0.3.9'}`}>node</Title>
       <ol className="space-y-1 font-mono text-[12.5px]">
         {s.feed
           .filter((m) => m.ch === 'node')
@@ -168,8 +192,11 @@ export function NodeWindow({ s, dispatch }: Props) {
                 </p>
                 <p className="pt-1 text-fg">Er gaat 0,5 BTC in en 184 miljard uit. Waarom keurde je node dit goed?</p>
                 {!s.opened.sum && (
-                  <div className="pt-2">
-                    <Button onClick={() => dispatch({ type: 'inspect', what: 'sum' })}>Tel op zoals je node</Button>
+                  <div className="space-y-2 pt-2">
+                    <Button disabled={isBusy(s)} onClick={() => dispatch({ type: 'inspect', what: 'sum' })}>
+                      Reken het na · {COST.sum} min
+                    </Button>
+                    <Busy s={s} />
                   </div>
                 )}
               </div>
@@ -197,18 +224,6 @@ export function NodeWindow({ s, dispatch }: Props) {
           </div>
         )}
       </section>
-
-      {s.released !== null && (
-        <section aria-label="Alarmbericht" className="border border-line p-4">
-          <h2 className="font-mono text-[12px] text-fg-2">alarmbericht naar alle nodes</h2>
-          <p className="mt-1 text-[13.5px] text-fg-2">Alleen jij hebt de sleutel. Elke node toont het bericht: losse miners upgraden sneller.</p>
-          <div className="mt-3">
-            <Button disabled={s.alarmAt !== null} onClick={() => dispatch({ type: 'alarm' })}>
-              {s.alarmAt !== null ? `Verstuurd om ${clock(s.alarmAt).slice(3)}` : 'Verstuur alarm'}
-            </Button>
-          </div>
-        </section>
-      )}
     </div>
   )
 }
@@ -217,15 +232,9 @@ export function NodeWindow({ s, dispatch }: Props) {
 export function CodeWindow({ s, dispatch }: Props) {
   const r = s.rule
   const set = (rule: Partial<Rule>) => dispatch({ type: 'rule', rule })
-  const locked = s.buildReadyAt !== null
+  const building = s.buildReadyAt !== null
   const line = (on: boolean, children: ReactNode, toggle: () => void, label: string) => (
-    <button
-      onClick={toggle}
-      disabled={locked}
-      aria-pressed={on}
-      aria-label={label}
-      className={cn('block w-full px-2 py-1 text-left', on ? 'bg-btc/10 text-fg' : 'text-fg-3 hover:bg-line/40', locked && 'cursor-default')}
-    >
+    <button onClick={toggle} aria-pressed={on} aria-label={label} className={cn('block w-full px-2 py-1 text-left', on ? 'bg-btc/10 text-fg' : 'text-fg-3 hover:bg-line/40')}>
       <span className={on ? 'text-btc' : 'text-fg-3'}>{on ? '+' : '·'}</span> {children}
     </button>
   )
@@ -247,7 +256,7 @@ export function CodeWindow({ s, dispatch }: Props) {
                   tabIndex={0}
                   onClick={(e) => {
                     e.stopPropagation()
-                    if (!locked) set({ perOutput: r.perOutput === 'max' ? '1000' : 'max' })
+                    set({ perOutput: r.perOutput === 'max' ? '1000' : 'max' })
                   }}
                   className="border-b border-dashed border-btc text-btc"
                 >
@@ -271,8 +280,8 @@ export function CodeWindow({ s, dispatch }: Props) {
 
       <section aria-label="Tests" className="border border-line p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-mono text-[12px] text-fg-2">tests · kost {TEST_MIN} minuten</h2>
-          <Button disabled={s.testsRunning !== null || locked} onClick={() => dispatch({ type: 'runTests' })}>
+          <h2 className="font-mono text-[12px] text-fg-2">tests · kost {COST.tests} minuten van jouw tijd</h2>
+          <Button disabled={isBusy(s)} onClick={() => dispatch({ type: 'runTests' })}>
             {s.testsRunning !== null ? 'Bezig…' : 'Draai tests'}
           </Button>
         </div>
@@ -293,16 +302,26 @@ export function CodeWindow({ s, dispatch }: Props) {
       </section>
 
       <section aria-label="Bouwen" className="border border-line p-4">
-        <h2 className="font-mono text-[12px] text-fg-2">bouw versie 0.3.10 · kost {BUILD_MIN} minuten</h2>
-        <div className="mt-3">
-          {s.released !== null ? (
-            <p className="font-mono text-[12.5px] text-btc">0.3.10 staat online sinds {clock(s.released).slice(3)}. Nu moet het netwerk overstappen.</p>
-          ) : s.buildReadyAt !== null ? (
-            <p className="font-mono text-[12.5px] text-fg">bezig met bouwen… klaar om {clock(s.buildReadyAt).slice(3)}</p>
+        <h2 className="font-mono text-[12px] text-fg-2">
+          bouw versie {nextVersion(s)} · je computer doet er {BUILD_MIN} minuten over, jij hebt je handen vrij
+        </h2>
+        <div className="mt-3 space-y-3">
+          {s.released !== null && <p className="font-mono text-[12.5px] text-btc">{currentVersion(s)} staat online sinds {clock(s.released).slice(3)}.</p>}
+          {building ? (
+            <p className="font-mono text-[12.5px] text-fg">bezig met bouwen… klaar om {clock(s.buildReadyAt!).slice(3)}</p>
           ) : (
-            <Button disabled={!testsGreen(s)} onClick={() => dispatch({ type: 'build' })}>
-              Bouw 0.3.10
-            </Button>
+            <>
+              <Button disabled={ruleIsEmpty(r)} onClick={() => dispatch({ type: 'build' })}>
+                Bouw {nextVersion(s)}
+              </Button>
+              {ruleIsEmpty(r) ? (
+                <p className="font-mono text-[12px] text-fg-3">Zonder nieuwe regel is er niets om uit te brengen.</p>
+              ) : !testsGreen(s) ? (
+                <p className="text-[13.5px] text-fg-2">
+                  {s.tests ? 'Niet alle tests slagen.' : 'Niet getest.'} Uitbrengen mag: het scheelt tijd. Maar dan merkt de wereld voor jou wat deze versie doet.
+                </p>
+              ) : null}
+            </>
           )}
         </div>
       </section>
@@ -313,7 +332,7 @@ export function CodeWindow({ s, dispatch }: Props) {
 /** Wat de mislukte tests je vertellen, zonder het antwoord te geven */
 function hint(s: State): string {
   const [attack, again, , large] = s.tests!.results
-  if (!large) return 'Je regel houdt ook gewone, grote betalingen tegen. Dat mag niet.'
+  if (!large) return 'Je regel houdt ook gewone, grote betalingen tegen.'
   if (attack && !again) return 'Blok 74.638 is tegengehouden, maar morgen doet iemand hetzelfde in een ander blok.'
   if (!attack && s.rule.sumMax) return 'De som controleren helpt niet: als je hem uitrekent, is hij al overgelopen.'
   return 'De aanval komt er nog steeds door.'
@@ -322,18 +341,20 @@ function hint(s: State): string {
 /** De mensen die je moet overtuigen */
 export function PeopleWindow({ s, dispatch }: Props) {
   const u = upgraded(s)
+  const busy = isBusy(s)
   return (
     <div className="space-y-4">
-      <Title sub={`${Math.round(u * 100)}% draait 0.3.10`}>mensen</Title>
+      <Title sub={`${Math.round(u * 100)}% draait jouw versie`}>mensen</Title>
+      <Busy s={s} />
       <ul className="space-y-3">
         {PEOPLE.map((p) => {
           const ps = s.people[p.id]
-          const awake = isAwake(p, s.t)
+          const awake = isAwake(p, s)
           const last = [...s.feed].reverse().find((m) => m.from === p.name)
           const wait = s.t < ps.cooldownUntil ? Math.ceil(ps.cooldownUntil - s.t) : 0
           const notYet = p.id !== 'bitwissel' && s.released === null
           return (
-            <li key={p.id} className={cn('border p-4', ps.convinced ? 'border-btc/50' : 'border-line')}>
+            <li key={p.id} className={cn('border p-4', ps.convinced ? 'border-btc/50' : ps.lost ? 'border-fault/50' : 'border-line')}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="font-mono text-[14px] text-fg">{p.name}</span>
                 <span className="font-mono text-[11.5px] text-fg-3">
@@ -342,24 +363,39 @@ export function PeopleWindow({ s, dispatch }: Props) {
               </div>
               <p className="mt-1 text-[13.5px] text-fg-2">{p.about}</p>
               {last && <p className="mt-2 font-mono text-[12px] text-fg">“{last.text}”</p>}
-              <div className="mt-3">
-                {ps.convinced ? (
-                  <p className="font-mono text-[12px] text-btc">{p.id === 'bitwissel' ? 'stortingen staan stil' : ps.installedAt !== null && s.t >= ps.installedAt ? 'draait 0.3.10' : 'installeert 0.3.10…'}</p>
+              <div className="mt-3 space-y-2">
+                {ps.lost ? (
+                  <p className="font-mono text-[12px] text-fault">wil niets meer van je horen</p>
+                ) : ps.convinced ? (
+                  <p className="font-mono text-[12px] text-btc">
+                    {p.id === 'bitwissel' ? 'stortingen staan stil' : ps.installedAt === null ? 'wacht op je nieuwe versie' : s.t >= ps.installedAt ? `draait ${currentVersion(s)}` : `installeert ${currentVersion(s)}…`}
+                  </p>
                 ) : ps.pendingMail ? (
                   <p className="font-mono text-[12px] text-fg-3">mail verstuurd · leest hem als hij wakker is</p>
                 ) : notYet ? (
-                  <p className="font-mono text-[12px] text-fg-3">Er is nog geen 0.3.10 om naar over te stappen.</p>
+                  <p className="font-mono text-[12px] text-fg-3">Er staat nog geen versie online om naar over te stappen.</p>
+                ) : p.id === 'koelkast' && ps.woken ? (
+                  <Button disabled={busy} onClick={() => dispatch({ type: 'pay' })}>
+                    Betaal {PAY_BTC} BTC uit je eigen munten
+                  </Button>
                 ) : wait > 0 ? (
                   <p className="font-mono text-[12px] text-fg-3">wil even niets horen · nog {wait} min</p>
                 ) : (
                   <>
-                    <p className="mb-2 font-mono text-[11px] text-fg-3">{awake ? 'via de chat' : 'via de mail'} · kies je argument</p>
+                    <p className="font-mono text-[11px] text-fg-3">
+                      {awake ? `via de chat · kost ${COST.chat} min` : `via de mail · kost ${COST.mail} min`} · kies je argument
+                    </p>
                     <ArgPicker
                       args={p.id === 'bitwissel' ? ['stop', 'principe'] : ['winst', 'principe', 'bewijs', 'zeker']}
-                      disabled={(a) => (a === 'bewijs' && !testsGreen(s) ? 'Je hebt nog geen geslaagde tests om te laten zien' : null)}
+                      disabled={() => (busy ? 'Je bent nog ergens mee bezig' : null)}
                       onPick={(a) => dispatch({ type: 'persuade', who: p.id, arg: a, via: awake ? 'chat' : 'mail' })}
                     />
                   </>
+                )}
+                {p.id === 'koelkast' && !awake && !ps.convinced && (
+                  <button disabled={busy} onClick={() => dispatch({ type: 'call' })} className="block font-mono text-[12px] text-fg-2 underline decoration-dotted underline-offset-4 hover:text-btc disabled:opacity-40">
+                    of bel hem wakker · {COST.call} min
+                  </button>
                 )}
               </div>
             </li>
@@ -368,9 +404,9 @@ export function PeopleWindow({ s, dispatch }: Props) {
         <li className="border border-dashed border-line p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="font-mono text-[14px] text-fg">losse miners</span>
-            <span className="font-mono text-[11.5px] text-fg-3">{Math.round(s.loose * 100)}% van hen draait 0.3.10</span>
+            <span className="font-mono text-[11.5px] text-fg-3">{Math.round(s.loose * 100)}% van hen draait jouw versie</span>
           </div>
-          <p className="mt-1 text-[13.5px] text-fg-2">Honderden mensen met één computer. Je bereikt ze via het forum en het alarmbericht, en ze volgen als ze zien dat de rest overstapt.</p>
+          <p className="mt-1 text-[13.5px] text-fg-2">Honderden mensen met één computer. Je bereikt ze via het forum en de mailinglijst, en ze volgen als ze zien dat de rest overstapt.</p>
         </li>
       </ul>
     </div>

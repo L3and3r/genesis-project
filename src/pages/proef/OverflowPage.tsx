@@ -7,11 +7,15 @@ import {
   BAD_BLOCK,
   DEADLINE,
   REAL,
+  USERS,
   clock,
+  currentVersion,
+  isBusy,
+  leavers,
   initialState,
   step,
-  testsGreen,
   upgraded,
+  verdict,
   type Input,
   type State,
   type Window,
@@ -66,7 +70,12 @@ export function OverflowPage() {
           </Link>
           <span className="font-mono text-[12px] text-fg-2">proef · de overflow-nacht</span>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {isBusy(s) && (
+            <span role="status" className="border border-btc/60 px-2 py-1 font-mono text-[11.5px] text-btc">
+              bezig: {s.busy!.label} · tot {clock(s.busy!.until).slice(3)}
+            </span>
+          )}
           <span className="tnum font-mono text-[15px] text-fg" aria-label={`Klok ${clock(s.t)} UTC`}>
             {clock(s.t)} <span className="text-[11px] text-fg-3">UTC</span>
           </span>
@@ -145,11 +154,11 @@ function Speed({ on, label, onClick, children }: { on: boolean; label: string; o
   )
 }
 
-/** Twee ketens vanaf blok 74.637, en hoeveel rekenkracht de reparatie draait */
+/** Twee ketens vanaf blok 74.637, en wat de nacht je kost */
 function Race({ s }: { s: State }) {
   const bad = Math.floor(s.bad)
   const good = Math.floor(s.good)
-  const u = s.released !== null ? upgraded(s) : 0
+  const u = upgraded(s)
   const max = Math.max(bad, good, 10)
   const row = (label: string, n: number, tone: 'btc' | 'fault', note: string) => (
     <div>
@@ -169,10 +178,10 @@ function Race({ s }: { s: State }) {
     <section aria-label="De race tussen de ketens" className="space-y-4">
       <h2 className="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-3">de keten</h2>
       {row('foute keten', bad, 'fault', `vanaf blok ${BAD_BLOCK.toLocaleString('nl-NL')}: 184 miljard BTC`)}
-      {row('goede keten', good, 'btc', s.released === null ? 'bestaat pas als 0.3.10 er is' : 'miners met 0.3.10')}
+      {row('goede keten', good, 'btc', s.released === null ? 'bestaat pas als jouw versie er is' : `miners met ${currentVersion(s)}`)}
       <div>
         <div className="flex justify-between font-mono text-[11.5px]">
-          <span className="text-fg-2">rekenkracht op 0.3.10</span>
+          <span className="text-fg-2">rekenkracht op jouw versie</span>
           <span className={cn('tnum', u > 0.5 ? 'text-btc' : 'text-fg')}>{Math.round(u * 100)}%</span>
         </div>
         <div className="relative mt-1 h-2.5 bg-line/60">
@@ -180,6 +189,18 @@ function Race({ s }: { s: State }) {
           <div className="absolute -inset-y-1 left-1/2 w-0.5 bg-fg" aria-hidden title="50%" />
         </div>
       </div>
+      <dl className="grid grid-cols-2 gap-3 pt-2 font-mono">
+        <div className="border border-line px-3 py-2">
+          <dt className="text-[10.5px] text-fg-3">vertrouwen in jou</dt>
+          <dd className={cn('tnum text-[18px]', s.reputation < 1 ? 'text-fault' : 'text-fg')}>{Math.round(s.reputation * 100)}%</dd>
+        </div>
+        <div className="border border-line px-3 py-2">
+          <dt className="text-[10.5px] text-fg-3">gebruikers vertrokken</dt>
+          <dd className="tnum text-[18px] text-fg">
+            {leavers(s)} <span className="text-[11px] text-fg-3">/ {USERS}</span>
+          </dd>
+        </div>
+      </dl>
     </section>
   )
 }
@@ -189,8 +210,7 @@ function Todo({ s, dispatch }: { s: State; dispatch: (i: Input) => void }) {
   const u = upgraded(s)
   const items: { done: boolean; label: string; go: Window }[] = [
     { done: s.opened.sum, label: 'Zoek uit wat er mis is met blok 74.638', go: 'node' },
-    { done: testsGreen(s), label: 'Schrijf een regel die alle tests doorstaat', go: 'code' },
-    { done: s.released !== null, label: 'Bouw versie 0.3.10', go: 'code' },
+    { done: s.released !== null, label: 'Breng een versie uit die het tegenhoudt', go: 'code' },
     { done: u > 0.5, label: 'Krijg meer dan de helft van de rekenkracht mee', go: 'people' },
     { done: s.people.bitwissel.convinced, label: 'Waarschuw de exchange', go: 'people' },
   ]
@@ -239,6 +259,9 @@ function Intro({ onStart }: { onStart: () => void }) {
         Bitcoin is anderhalf jaar oud. Een paar honderd mensen draaien je software. Het is een rustige zondagavond.
       </p>
       <p className="mt-3 text-[16px] leading-relaxed text-fg-2">Nog wel.</p>
+      <p className="mt-5 border-l-2 border-btc pl-3 text-[15px] leading-relaxed text-fg">
+        Je bent alleen en je kunt maar één ding tegelijk. Elk uur dat het duurt, haken mensen af. Er zijn snelle wegen. Die kosten iets anders.
+      </p>
       <div className="mt-8 flex flex-wrap items-center gap-5">
         <Button size="lg" onClick={onStart}>
           Ga zitten
@@ -251,24 +274,33 @@ function Intro({ onStart }: { onStart: () => void }) {
 
 function End({ s, onReset }: { s: State; onReset: () => void }) {
   const won = s.status === 'won'
-  const bad = Math.floor(s.bad)
+  const v = verdict(s)
   const rows: [string, string, string][] = [
-    ['draad op het forum', clock(REAL.threadAt), clock(REAL.threadAt)],
-    ['0.3.10 gebouwd', s.released !== null ? clock(s.released) : 'nooit', `${clock(REAL.commitAt)} (in de code)`],
-    ['goede keten wint', won ? `${clock(s.wonAt!)} · bij blok ${(BAD_BLOCK - 1 + bad + 1).toLocaleString('nl-NL')}` : 'nooit', `bij blok ${REAL.overtakeBlock.toLocaleString('nl-NL')}`],
-    ['exchange', s.exchangeHit ? 'opgelicht (wat als)' : 'gewaarschuwd', '—'],
+    ['eerste versie online', s.releases > 0 ? `${s.releases} versie${s.releases > 1 ? 's' : ''} nodig` : 'nooit', `${clock(REAL.commitAt)} (in de code)`],
+    ['goede keten wint', won ? `${clock(s.wonAt!)} · na ${Math.round(s.wonAt! / 60)} uur` : 'nooit', `bij blok ${REAL.overtakeBlock.toLocaleString('nl-NL')}`],
+    ['vertrouwen in jou', `${Math.round(s.reputation * 100)}%`, '—'],
+    ['gebruikers vertrokken', `${leavers(s)} van ${USERS}`, '—'],
   ]
   return (
     <Overlay label={won ? 'Gered' : 'Te laat'}>
-      <p className={cn('font-mono text-[12px]', won ? 'text-btc' : 'text-fault')}>{won ? 'de foute keten is verdwenen' : 'wat als · geen historisch feit'}</p>
-      <h1 className="mt-3 text-[clamp(1.6rem,5vw,2.4rem)] font-semibold leading-tight">
-        {won ? 'Gered. Niemand heeft het bevolen.' : 'De 184 miljard BTC blijven bestaan.'}
-      </h1>
-      <p className="mt-4 text-[16px] leading-relaxed text-fg-2">
-        {won
-          ? 'Jij schreef de regel, maar de miners besloten. Ze draaiden 0.3.10 omdat ze overtuigd waren, niet omdat het moest. Zo werkt het nog steeds.'
-          : `Na ${DEADLINE / 60} uur draait nog geen meerderheid de reparatie. In deze wereld is de belofte van 21 miljoen gebroken.`}
-      </p>
+      <p className={cn('font-mono text-[12px]', v.tone === 'btc' ? 'text-btc' : 'text-fault')}>{won ? 'de foute keten is verdwenen' : 'wat als · geen historisch feit'}</p>
+      <h1 className="mt-3 text-[clamp(1.5rem,4.6vw,2.2rem)] font-semibold leading-tight">{v.title}</h1>
+      {v.costs.length > 0 ? (
+        <ul className="mt-4 space-y-1.5 text-[15px] leading-relaxed text-fg-2">
+          {v.costs.map((c) => (
+            <li key={c} className="flex gap-2">
+              <span className="font-mono text-fault">−</span>
+              {c}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-4 text-[16px] leading-relaxed text-fg-2">
+          {won
+            ? 'Jij schreef de regel, maar de miners besloten. Ze draaiden hem omdat ze overtuigd waren, niet omdat het moest. Het duurde er wel langer door.'
+            : `Na ${DEADLINE / 60} uur draait nog geen meerderheid een werkende reparatie. In deze wereld is de belofte van 21 miljoen gebroken.`}
+        </p>
+      )}
       <div className="mt-6 grid grid-cols-[1fr_auto_auto] gap-x-4 gap-y-2 font-mono text-[12.5px]">
         <span className="text-[11px] text-fg-3" />
         <span className="text-[11px] text-btc">jouw nacht</span>
@@ -277,8 +309,12 @@ function End({ s, onReset }: { s: State; onReset: () => void }) {
           <Row key={a} a={a} b={b} c={c} />
         ))}
       </div>
-      {s.reputation < 1 && <p className="mt-4 font-mono text-[12px] text-fault">vertrouwen in jou: {Math.round(s.reputation * 100)}%</p>}
-      <div className="mt-8 flex flex-wrap gap-4">
+      <p className="mt-5 border-l-2 border-line-strong pl-3 text-[13.5px] leading-relaxed text-fg-2">
+        Echt gebeurd: er bestond die nacht geen manier om alle nodes te bereiken. Twaalf dagen later bracht Satoshi versie 0.3.11 uit, met een alarmsysteem waarvan alleen hij de sleutel had. Hij heeft het zelf nooit
+        gebruikt.
+      </p>
+      <p className="mt-3 font-mono text-[11.5px] text-fg-3">Er is geen beste afloop. Sneller kost vertrouwen, netter kost gebruikers. Probeer een andere weg.</p>
+      <div className="mt-7 flex flex-wrap gap-4">
         <Button onClick={onReset}>Nog een keer</Button>
         <Link to="/" className="self-center font-mono text-[12px] text-fg-3 hover:text-btc">
           terug naar het begin

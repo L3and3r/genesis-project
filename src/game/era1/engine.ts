@@ -529,7 +529,8 @@ export function crisisActions(s: State): { id: CrisisAction; label: string; read
   list.push({ id: 'forum', label: 'Post op het forum', ready: fixed && !c.used.includes('forum') })
   list.push({ id: 'list', label: 'Mail de mailinglijst', ready: fixed && !c.used.includes('list') })
   list.push({ id: 'miners', label: 'Spreek de grootste miners aan', ready: fixed && !c.used.includes('miners') })
-  if (s.role === 'satoshi') list.push({ id: 'alert', label: 'Stuur een alarmbericht naar alle nodes', ready: fixed && !c.used.includes('alert') })
+  // Alleen Satoshi beheert de site. Het alarmsysteem bestond in augustus 2010 nog niet: dat kwam in 0.3.11, ná deze nacht.
+  if (s.role === 'satoshi') list.push({ id: 'alert', label: 'Zet 0.3.10 als officiële versie op bitcoin.org', ready: fixed && !c.used.includes('alert') })
   return list
 }
 function crisisAction(s: State, a: CrisisAction): State {
