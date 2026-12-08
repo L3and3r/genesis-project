@@ -70,6 +70,14 @@ describe('overflow-nacht · jouw tijd', () => {
     expect(s.feed.some((m) => m.ch === 'forum' && /74\.638/.test(m.text))).toBe(true)
   })
 
+  it('opnieuw testen zonder de code te veranderen kost geen tijd', () => {
+    let s = until(step(start(), { type: 'runTests' }), 11)
+    expect(s.tests).not.toBeNull()
+    expect(step(s, { type: 'runTests' })).toBe(s)
+    s = step(s, { type: 'rule', rule: { perOutput: 'max' } })
+    expect(isBusy(step(s, { type: 'runTests' }))).toBe(true)
+  })
+
   it('je kunt maar één ding tegelijk: wie test, kan niet ook praten', () => {
     let s = step(start(), { type: 'runTests' })
     expect(isBusy(s)).toBe(true)

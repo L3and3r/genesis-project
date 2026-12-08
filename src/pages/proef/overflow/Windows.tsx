@@ -234,13 +234,26 @@ export function CodeWindow({ s, dispatch }: Props) {
   const set = (rule: Partial<Rule>) => dispatch({ type: 'rule', rule })
   const building = s.buildReadyAt !== null
   const line = (on: boolean, children: ReactNode, toggle: () => void, label: string) => (
-    <button onClick={toggle} aria-pressed={on} aria-label={label} className={cn('block w-full px-2 py-1 text-left', on ? 'bg-btc/10 text-fg' : 'text-fg-3 hover:bg-line/40')}>
-      <span className={on ? 'text-btc' : 'text-fg-3'}>{on ? '+' : '·'}</span> {children}
+    <button
+      onClick={toggle}
+      aria-pressed={on}
+      aria-label={label}
+      className={cn(
+        'my-1 flex w-full cursor-pointer items-baseline gap-2 border px-2 py-1.5 text-left',
+        on ? 'border-btc/60 bg-btc/10 text-fg' : 'border-dashed border-fg-3/60 text-fg-2 hover:border-btc hover:text-fg',
+      )}
+    >
+      <span className={cn('shrink-0', on ? 'text-btc' : 'text-fg-2')}>{on ? '[x]' : '[ ]'}</span>
+      <span className="min-w-0 flex-1">{children}</span>
+      <span className={cn('shrink-0 text-[10.5px] uppercase tracking-wider', on ? 'text-btc' : 'text-fg-3')}>{on ? 'aan' : 'uit'}</span>
     </button>
   )
   return (
     <div className="space-y-6">
       <Title sub="main.cpp">code</Title>
+      <p className="font-mono text-[12.5px] text-fg">
+        <span className="text-btc">&gt;</span> De regels met <span className="text-btc">[ ]</span> zijn van jou: tik erop om ze aan of uit te zetten. Tik op het bedrag om het te veranderen.
+      </p>
       <div className="overflow-x-auto border border-line bg-bg-2 p-3 font-mono text-[12.5px] leading-relaxed">
         <p className="text-fg-2">bool CheckTransaction() {'{'}</p>
         <div className="pl-4">
@@ -276,15 +289,19 @@ export function CodeWindow({ s, dispatch }: Props) {
         </div>
         <p className="text-fg-2">{'}'}</p>
       </div>
-      <p className="font-mono text-[11px] text-fg-3">tik op een regel om hem aan of uit te zetten · tik op het bedrag om het te veranderen</p>
 
       <section aria-label="Tests" className="border border-line p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-mono text-[12px] text-fg-2">tests · kost {COST.tests} minuten van jouw tijd</h2>
-          <Button disabled={isBusy(s)} onClick={() => dispatch({ type: 'runTests' })}>
+          <Button disabled={isBusy(s) || s.tests !== null} onClick={() => dispatch({ type: 'runTests' })}>
             {s.testsRunning !== null ? 'Bezig…' : 'Draai tests'}
           </Button>
         </div>
+        {s.tests !== null && s.testsRunning === null && (
+          <p className="mt-2 font-mono text-[12px] text-fg-2">
+            Getest om {clock(s.tests.at).slice(3)}. De code is sindsdien niet veranderd: opnieuw testen geeft dezelfde uitslag.
+          </p>
+        )}
         <ul className="mt-3 space-y-1.5 font-mono text-[12.5px]">
           {TESTS.map((t, i) => {
             const res = s.tests?.results[i]
@@ -332,6 +349,7 @@ export function CodeWindow({ s, dispatch }: Props) {
 /** Wat de mislukte tests je vertellen, zonder het antwoord te geven */
 function hint(s: State): string {
   const [attack, again, , large] = s.tests!.results
+  if (ruleIsEmpty(s.rule)) return 'De aanval komt er nog steeds door: er staat nog geen nieuwe regel aan. Zet er hierboven een aan en test opnieuw.'
   if (!large) return 'Je regel houdt ook gewone, grote betalingen tegen.'
   if (attack && !again) return 'Blok 74.638 is tegengehouden, maar morgen doet iemand hetzelfde in een ander blok.'
   if (!attack && s.rule.sumMax) return 'De som controleren helpt niet: als je hem uitrekent, is hij al overgelopen.'

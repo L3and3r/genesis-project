@@ -343,7 +343,8 @@ export function step(s: State, e: Input): State {
   if (isBusy(s)) return s
   switch (e.type) {
     case 'runTests':
-      if (s.testsRunning !== null) return s
+      // de regel is niet veranderd sinds de vorige test: dezelfde uitslag, dus geen tijd rekenen
+      if (s.testsRunning !== null || s.tests !== null) return s
       return occupy({ ...s, testsRunning: s.t + COST.tests }, COST.tests, 'tests draaien')
     case 'persuade':
       return persuade(s, e.who, e.arg, e.via)
