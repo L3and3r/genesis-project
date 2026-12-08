@@ -1,9 +1,10 @@
 import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { useEffect } from 'react'
-import { BrowserRouter, MemoryRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, HashRouter, MemoryRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 
 /** Demo-build (gehoste artifact) gebruikt een router zonder URL-paden. */
-const Router = import.meta.env.VITE_ROUTER === 'memory' ? MemoryRouter : BrowserRouter
+// 'memory' voor de ingesloten demo, 'hash' voor GitHub Pages (werkt onder elk pad, zonder serverinstellingen)
+const Router = import.meta.env.VITE_ROUTER === 'memory' ? MemoryRouter : import.meta.env.VITE_ROUTER === 'hash' ? HashRouter : BrowserRouter
 import { PageTransition } from '@/components/animations/PageTransition'
 import { CrtOverlay } from '@/components/effects/CrtOverlay'
 import { useMotionAllowed } from '@/hooks/useMotionAllowed'
